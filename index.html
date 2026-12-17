@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BarelyBranded</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout idea: guided questions on the left, the finished guide building itself on the right. */
+:root{
+  --bg:#F4F5F8; --surface:#FFFFFF; --ink:#141821; --muted:#566070; --line:#DCE0E8;
+  --accent:#2B4BD8; --accent-ink:#FFFFFF; --soft:#E9EDFC; --good:#12703F; --bad:#B42318; --warn:#8A5A00;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Figtree','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1218; --surface:#171B23; --ink:#EEF0F4; --muted:#9BA5B6; --line:#2A3140;
+    --accent:#8AA2FF; --accent-ink:#0F1218; --soft:#1F2740; --good:#4ADE80; --bad:#F97066; --warn:#F2B84B;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1218; --surface:#171B23; --ink:#EEF0F4; --muted:#9BA5B6; --line:#2A3140;
+  --accent:#8AA2FF; --accent-ink:#0F1218; --soft:#1F2740; --good:#4ADE80; --bad:#F97066; --warn:#F2B84B;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{max-width:1280px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.top h1{font-size:1.5rem}
+.top p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.viewtabs{display:none;gap:8px}
+.steps{max-width:1280px;margin:0 auto;padding:8px 16px 16px;display:flex;flex-wrap:wrap;gap:8px}
+.step{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem;display:flex;gap:8px;align-items:center}
+.step b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--soft);font-size:.8rem}
+.step[aria-current="step"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.step[aria-current="step"] b{background:rgba(255,255,255,.25);color:inherit}
+.app{max-width:1280px;margin:0 auto;padding:0 16px 56px;display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:24px;align-items:start}
+.formcol{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+.formcol h2{font-size:1.5rem;margin-bottom:4px}
+.lead{color:var(--muted);margin:0 0 20px}
+.group{display:grid;gap:14px;margin-bottom:22px}
+.group>h3{font-size:1.05rem;margin-top:6px}
+.help{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:.93rem}
+.help b{display:block;margin-bottom:2px}
+.f{display:grid;gap:4px}
+.f label,.lab{font-weight:600;font-size:.93rem}
+.f small{color:var(--muted)}
+input[type=text],input[type=email],input[type=number],select,textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+textarea{min-height:92px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1 1 140px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.92rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.ban[aria-pressed="false"]{text-decoration:line-through;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;text-align:left;cursor:pointer;display:grid;gap:6px}
+.card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.card .sw{display:flex;height:22px;border-radius:5px;overflow:hidden}
+.card .sw i{flex:1}
+.card .nm{font-weight:600;font-size:.92rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair .card{font-size:.9rem;font-weight:400}
+.slider{display:grid;gap:4px}
+.slider .ends{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+.slider .lab{display:flex;justify-content:space-between}
+.hexrow{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center}
+input[type=color]{width:44px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+.crow{display:grid;gap:4px;padding:10px 0;border-top:1px solid var(--line)}
+.crow p{margin:0;font-size:.85rem;color:var(--muted)}
+.ct{width:100%;border-collapse:collapse;font-size:.88rem}
+.ct td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:middle}
+.ct .demo{display:inline-block;padding:2px 8px;border-radius:4px;font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid currentColor}
+.pill.ok{color:var(--good)} .pill.mid{color:var(--warn)} .pill.no{color:var(--bad)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:9px 16px;cursor:pointer;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.checklist li{display:flex;gap:8px;align-items:baseline}
+.checklist .t{font-weight:700}
+.t.ok{color:var(--good)} .t.no{color:var(--muted)}
+.rules{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.92rem}
+.preview{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+.preview .bar{position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 14px;font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between}
+.status{min-height:1.4em;color:var(--muted);font-size:.9rem}
+.top .status{margin-left:auto;text-align:right}
+.logoprev{display:flex;gap:12px;align-items:center;border:1px dashed var(--line);border-radius:10px;padding:10px;background:repeating-conic-gradient(#e6e8ee 0 25%,#fff 0 50%) 0 0/16px 16px;color:#141821}
+.logoprev img{max-height:56px;max-width:140px;object-fit:contain;background:transparent}
+.logoprev div{flex:1;min-width:0;overflow-wrap:anywhere}
+.found{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.fsw{display:block;width:44px;height:44px;border-radius:8px;border:1px solid var(--line)}
+.found .chips{margin-top:6px}
+.found .chip{font-size:.82rem;padding:4px 10px}
+.lcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:6px}
+.lcard{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;background:var(--surface);align-content:start}
+.lcard p{margin:0;font-size:.88rem;color:var(--muted)}
+.ltile{display:grid;place-items:center;min-height:130px;border-radius:8px;padding:14px;border:1px solid var(--line)}
+.ltile img{max-width:100%;max-height:92px;height:auto;width:auto}
+.lcard .row>*{flex:1 1 100px}
+.mdbox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;min-height:160px}
+@media (max-width:999px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .preview{position:static;max-height:none}
+  .viewtabs{display:flex}
+  body[data-view="form"] .preview{display:none}
+  body[data-view="preview"] .formcol{display:none}
+}
+@media (max-width:520px){.pair{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body data-view="form">
+<header class="top">
+  <div>
+    <h1>BarelyBranded</h1>
+    <p>Answer a few questions and get a brand style guide you can share with designers, suppliers and your team. Everything stays in your browser. Nothing is sent anywhere.</p>
+  </div>
+  <div class="status" id="saved" role="status" aria-live="polite"></div>
+  <button class="btn primary" type="button" data-act="saveNow" id="saveNow">Save</button>
+  <div class="viewtabs" role="group" aria-label="Switch view">
+    <button class="btn" data-act="view" data-v="form" id="tabForm">Options</button>
+    <button class="btn" data-act="view" data-v="preview" id="tabPrev">Preview</button>
+  </div>
+</header>
+<nav class="steps" id="steps" aria-label="Steps"></nav>
+<main class="app">
+  <section class="formcol" id="form" aria-live="polite"></section>
+  <aside class="preview" aria-label="Live preview of your guide">
+    <div class="bar"><span>Live preview</span><span></span></div>
+    <div id="doc"></div>
+  </aside>
+</main>
+
+<script>
+/* Standalone build: no account needed. Files download straight to the browser's Downloads folder; progress is kept in this browser only. */
+window.claude={use:function(n){
+  if(n!=='downloads')return Promise.resolve(null);
+  return Promise.resolve({save:function(o){return new Promise(function(res,rej){
+    try{
+      var ext=(o.filename.split('.').pop()||'').toLowerCase(),types={html:'text/html',txt:'text/plain',png:'image/png',svg:'image/svg+xml'};
+      var b=o.data instanceof Blob?o.data:new Blob([o.data],{type:(types[ext]||'application/octet-stream')+';charset=utf-8'});
+      var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();
+      setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},1000);res({status:'saved'});
+    }catch(e){rej(e);}
+  });}});
+}};
+</script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+var $=function(s){return document.querySelector(s);};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1);}
+function getp(o,p){return p.split('.').reduce(function(a,k){return a==null?a:a[k];},o);}
+function setp(o,p,v){var ks=p.split('.');var last=ks.pop();var t=ks.reduce(function(a,k){return a[k];},o);t[last]=v;}
+function fid(k){return 'f-'+k.replace(/\./g,'-');}
+
+/* ---------- colour maths ---------- */
+function normHex(v){v=String(v||'').trim();if(v.charAt(0)!=='#')v='#'+v;if(/^#[0-9a-f]{3}$/i.test(v))v='#'+v.slice(1).split('').map(function(x){return x+x;}).join('');return /^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():null;}
+function rgbOf(h){return [1,3,5].map(function(i){return parseInt(h.slice(i,i+2),16);});}
+function toHex(r,g,b){return '#'+[r,g,b].map(function(x){return Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0');}).join('');}
+function hslOf(h){var c=rgbOf(h).map(function(x){return x/255;});var r=c[0],g=c[1],b=c[2];var mx=Math.max(r,g,b),mn=Math.min(r,g,b);var H=0,Sx=0,L=(mx+mn)/2,d=mx-mn;if(d){Sx=L>0.5?d/(2-mx-mn):d/(mx+mn);if(mx===r)H=(g-b)/d+(g<b?6:0);else if(mx===g)H=(b-r)/d+2;else H=(r-g)/d+4;H*=60;}return [H,Sx*100,L*100];}
+function fromHsl(H,Sx,L){H=((H%360)+360)%360;Sx/=100;L/=100;var a=Sx*Math.min(L,1-L);function f(n){var k=(n+H/30)%12;return L-a*Math.max(-1,Math.min(k-3,9-k,1));}return toHex(f(0)*255,f(8)*255,f(4)*255);}
+function lum(h){var c=rgbOf(h).map(function(x){x/=255;return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4);});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
+function ratio(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
+function grade(r){return r>=7?['AAA','ok']:r>=4.5?['AA','ok']:r>=3?['Large text only','mid']:['Fails','no'];}
+function genPalette(p){var q=hslOf(p),h=q[0],s=q[1];var ss=Math.max(35,Math.min(s,90));return {primary:p,secondary:fromHsl(h,ss,76),accent:fromHsl(h+40,Math.max(60,Math.min(s,80)),42),deep:fromHsl(h,Math.min(ss,75),20),dark:fromHsl(h,25,7),light:fromHsl(h,30,96)};}
+
+/* ---------- reference data ---------- */
+var MOODS=[
+ {id:'trust',n:'Trustworthy and calm',c:'#1D5FB8'},
+ {id:'nature',n:'Fresh and natural',c:'#2F8A5B'},
+ {id:'energy',n:'Energetic and friendly',c:'#E4572E'},
+ {id:'creative',n:'Creative and imaginative',c:'#7C4DDB'},
+ {id:'premium',n:'Calm and premium',c:'#0F766E'},
+ {id:'bold',n:'Bold and confident',c:'#C21E56'},
+ {id:'warm',n:'Warm and welcoming',c:'#C77A0A'},
+ {id:'tech',n:'Modern and techy',c:'#0284C7'}
+];
+var COLOR_ROLES=[
+ ['primary','Primary','Your main brand colour. Logo, accents, key graphics.'],
+ ['secondary','Secondary','A lighter supporting colour. Highlights and text on dark backgrounds.'],
+ ['accent','Accent','Calls to action and links. Use sparingly.'],
+ ['deep','Deep','Headings and table headers on white. Needs strong contrast.'],
+ ['dark','Dark background','Digital backgrounds only: website, social, slides.'],
+ ['light','Light neutral','Soft panels and table rows.']
+];
+var FONTS=[
+ {id:'modern',n:'Modern and clean',h:'Montserrat',hw:'600;700',b:'Open Sans',bw:'400;600',hg:'sans-serif',bgn:'sans-serif',hs:'Arial',bs:'Arial'},
+ {id:'friendly',n:'Friendly and rounded',h:'Nunito',hw:'700;800',b:'Nunito Sans',bw:'400;600',hg:'sans-serif',bgn:'sans-serif',hs:'Arial',bs:'Arial'},
+ {id:'editorial',n:'Editorial and refined',h:'Playfair Display',hw:'600;700',b:'Source Sans 3',bw:'400;600',hg:'serif',bgn:'sans-serif',hs:'Georgia',bs:'Arial'},
+ {id:'tech',n:'Technical and sharp',h:'Space Grotesk',hw:'500;700',b:'IBM Plex Sans',bw:'400;600',hg:'sans-serif',bgn:'sans-serif',hs:'Arial',bs:'Arial'},
+ {id:'classic',n:'Classic and trustworthy',h:'Merriweather',hw:'700;900',b:'Lato',bw:'400;700',hg:'serif',bgn:'sans-serif',hs:'Georgia',bs:'Arial'},
+ {id:'bold',n:'Bold and punchy',h:'Oswald',hw:'500;700',b:'Roboto',bw:'400;500',hg:'sans-serif',bgn:'sans-serif',hs:'Arial',bs:'Arial'},
+ {id:'elegant',n:'Elegant and minimal',h:'DM Serif Display',hw:'',b:'DM Sans',bw:'400;500;700',hg:'serif',bgn:'sans-serif',hs:'Georgia',bs:'Arial'},
+ {id:'playful',n:'Playful and approachable',h:'Fredoka',hw:'500;600',b:'Nunito',bw:'400;700',hg:'sans-serif',bgn:'sans-serif',hs:'Arial',bs:'Arial'}
+];
+var MONOS=[{n:'None',w:''},{n:'IBM Plex Mono',w:'400;500'},{n:'JetBrains Mono',w:'400;500'},{n:'Space Mono',w:'400;700'}];
+var SCALES={compact:{n:'Compact',h1:28,h2:22,h3:16,h4:13,body:10.5,small:9},standard:{n:'Standard',h1:32,h2:24,h3:18,h4:14,body:11,small:9},generous:{n:'Generous',h1:36,h2:28,h3:20,h4:16,body:12,small:10}};
+var PERS=[
+ ['Friendly','overfamiliar'],['Professional','stiff'],['Witty','trying too hard'],['Direct','blunt'],['Warm','gushing'],['Expert','arrogant'],
+ ['Bold','brash'],['Calm','flat'],['Playful','silly'],['Honest','harsh'],['Premium','snobbish'],['Down-to-earth','careless'],['Innovative','gimmicky'],['Reassuring','patronising']
+];
+var BANNED=['leverage','synergy','journey','empower','game-changing','cutting-edge','best-in-class','seamless','robust','revolutionary','touch base','circle back','deep dive','move the needle','going forward','utilise'];
+var SLIDERS=[
+ {k:'formal',n:'Formality',lo:'Casual',hi:'Formal'},
+ {k:'humour',n:'Humour',lo:'Straight',hi:'Witty'},
+ {k:'energy',n:'Energy',lo:'Calm',hi:'Upbeat'},
+ {k:'tech',n:'Technical depth',lo:'Plain English',hi:'Technical'}
+];
+var PAIRS=[
+ {k:'formal',q:'Replying to a new enquiry',a:'Hi Sam, thanks for getting in touch. We’ll sort this today.',b:'Dear Mr Jones, thank you for your enquiry. We will respond today.'},
+ {k:'humour',q:'Sending an invoice',a:'Invoice attached. Payment is due in 14 days.',b:'Invoice attached. It’s due in 14 days. We like getting paid almost as much as we like the work.'},
+ {k:'energy',q:'Announcing limited spaces',a:'We have a few spaces left this month.',b:'Only a few spots left this month. Grab one!'},
+ {k:'tech',q:'Explaining a backup service',a:'We’ll copy your files every night so nothing gets lost.',b:'Nightly incremental backups with 30-day retention and offsite replication.'}
+];
+var LOGO_VARIANTS=['Full colour, for light backgrounds','Reversed, for dark backgrounds','Single colour (black or white)','Icon or symbol only'];
+var LOGO_FORMATS=['SVG','PNG','PDF','EPS'];
+var LOGO_DONTS=[
+ ['recolour','Recolour, rotate, stretch or distort the logo'],
+ ['effects','Add shadows, gradients, outlines or glows'],
+ ['recreate','Recreate the logo from scratch or retype it in another font'],
+ ['busy','Place the logo over busy photos or patterns without a clear backing'],
+ ['lowcontrast','Place the logo on a background where it is hard to read'],
+ ['raster','Use low-resolution or compressed copies when a vector file exists']
+];
+var CLEAR=[['cap','the height of the tallest letter in the logo'],['half','half the height of the logo'],['icon','the width of the icon or symbol'],['x','the height of the letter x in the name']];
+var STEPS=['About you','Voice','Colour','Type','Logo','Documents','Rules','Export'];
+
+/* ---------- state ---------- */
+function defaults(){
+  var p=genPalette(MOODS[0].c);
+  return {
+    step:0,logoImg:null,logoColors:[],logoBrief:'',logoStyle:[],logoKind:'mix',interim:{caseMode:'title',colorKey:'deep'},docs:{page:'A4',margins:'standard',logoPos:'left',logoWidth:40,logoPages:'first',numbering:'none',tables:'banded',pageNumbers:'yes',footer:'',dateFmt:'long',signoff:'',refer:'we',types:['Letters','Reports','Proposals']},name:'',line:'',who:'',doWhat:'',outcome:'',strap:'',strap2:'',audience:'suppliers',contact:'',website:'',
+    traits:[],sliders:{formal:3,humour:2,energy:3,tech:2},banned:BANNED.slice(),bannedOff:[],love:'',excl:1,contractions:'yes',spelling:'UK',
+    mood:'trust',colors:p,
+    font:{id:'modern',customH:'',customB:'',customSub:'Arial'},mono:'None',scale:'standard',
+    logo:{status:'have',variants:[LOGO_VARIANTS[0],LOGO_VARIANTS[1]],formats:['SVG','PNG'],clear:'cap',minDigital:120,minPrint:30,donts:LOGO_DONTS.map(function(x){return x[0];})},
+    customDos:'',customDonts:'',mdShown:false
+  };
+}
+var KEY='brand-guide-builder-v1';
+function hydrate(o){var n=Object.assign(defaults(),o);n.colors=Object.assign(defaults().colors,o.colors||{});n.sliders=Object.assign(defaults().sliders,o.sliders||{});n.logo=Object.assign(defaults().logo,o.logo||{});n.font=Object.assign(defaults().font,o.font||{});n.interim=Object.assign(defaults().interim,o.interim||{});n.docs=Object.assign(defaults().docs,o.docs||{});n.mdShown=false;return n;}
+var S=defaults();
+try{var raw=localStorage.getItem(KEY);if(raw)S=hydrate(JSON.parse(raw));}catch(e){}
+
+/* Progress is kept two ways: in this browser, and (when signed in) in the viewer's own private store. */
+var remote={ref:null,ok:false,timer:0,busy:false,dirty:false,edited:false};
+function setStatus(t){var e=document.getElementById('saved');if(e)e.textContent=t;}
+function persist(touch){
+  if(touch){S.savedAt=Date.now();remote.edited=true;}
+  try{localStorage.setItem(KEY,JSON.stringify(S));if(touch&&!remote.ok)setStatus('Saved in this browser');}catch(e){if(touch&&!remote.ok)setStatus('Could not save progress here');}
+  if(touch&&remote.ok){remote.dirty=true;setStatus('Saving\u2026');clearTimeout(remote.timer);remote.timer=setTimeout(flush,800);}
+}
+function flush(){
+  if(remote.busy||!remote.dirty||!remote.ok)return;
+  remote.busy=true;remote.dirty=false;
+  var snap=JSON.stringify(S),trimmed=false;
+  if(snap.length>240000){var c2=Object.assign({},S);delete c2.logoImg;snap=JSON.stringify(c2);trimmed=true;}
+  remote.trimmed=trimmed;
+  remote.ref.set({json:snap,savedAt:S.savedAt||Date.now()}).then(function(){
+    remote.busy=false;if(remote.dirty)flush();else setStatus(remote.trimmed?'Saved to your account. The logo stays on this device only.':'All changes saved to your account');
+  }).catch(function(){remote.busy=false;remote.ok=false;setStatus('Saved in this browser only');});
+}
+function connectRemote(){
+  if(!(window.claude&&window.claude.use))return;
+  Promise.all([window.claude.use('db'),window.claude.use('user')]).then(function(r){
+    var db=r[0],user=r[1];if(!db||!user)return null;
+    return user.id().then(function(id){if(!id)return null;remote.ref=db.doc('data/users/'+id+'/draft');return remote.ref.get();});
+  }).then(function(snap){
+    if(!remote.ref)return;
+    remote.ok=true;
+    var d=snap&&snap.exists?snap.data():null;
+    if(d&&d.json&&!remote.edited&&(d.savedAt||0)>(S.savedAt||0)){
+      try{var keepLogo=S.logoImg,keepCols=S.logoColors;S=hydrate(JSON.parse(d.json));if(!S.logoImg&&keepLogo){S.logoImg=keepLogo;S.logoColors=keepCols;}S.savedAt=d.savedAt;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}renderForm();renderDoc();setStatus('Restored your saved progress');return;}catch(e){}
+    }
+    if(S.savedAt&&(!d||(d.savedAt||0)<S.savedAt)){remote.dirty=true;flush();}
+    else setStatus('Your progress saves to your account as you go');
+  }).catch(function(){remote.ok=false;});
+}
+
+/* ---------- fonts ---------- */
+var loaded={};
+function fontUrl(name,w){return 'https://fonts.googleapis.com/css2?family='+encodeURIComponent(name).replace(/%20/g,'+')+(w?':wght@'+w:'')+'&display=swap';}
+function loadFont(name,w){if(!name||loaded[name])return;loaded[name]=1;var l=document.createElement('link');l.rel='stylesheet';l.href=fontUrl(name,w);document.head.appendChild(l);}
+function fonts(){
+  if(S.font.id==='custom'){
+    var h=(S.font.customH||'').trim(),b=(S.font.customB||'').trim();
+    return {h:h||'Arial',hw:'',hg:'sans-serif',b:b||h||'Arial',bw:'',bgn:'sans-serif',hs:S.font.customSub||'Arial',bs:S.font.customSub||'Arial',custom:true,hgoogle:!!h,bgoogle:!!(b||h)};
+  }
+  var f=FONTS.filter(function(x){return x.id===S.font.id;})[0]||FONTS[0];
+  return Object.assign({hgoogle:true,bgoogle:true},f);
+}
+function monoInfo(){return MONOS.filter(function(m){return m.n===S.mono;})[0]||MONOS[0];}
+function usedFonts(){
+  var f=fonts(),out=[];
+  if(f.hgoogle)out.push([f.h,f.hw]);
+  if(f.bgoogle&&f.b!==f.h)out.push([f.b,f.bw]);
+  var m=monoInfo();if(m.w)out.push([m.n,m.w]);
+  return out;
+}
+var skipLoad=false;
+function ensureFonts(){if(skipLoad)return;usedFonts().forEach(function(x){loadFont(x[0],x[1]);});}
+
+/* ---------- derived content ---------- */
+function checks(){
+  var c=S.colors,W='#ffffff';
+  var rows=[
+    ['Primary text on white',c.primary,W],['Deep text on white',c.deep,W],['Accent text on white',c.accent,W],
+    ['White text on Primary (buttons)',W,c.primary],['White text on Accent (buttons)',W,c.accent],
+    ['Primary text on dark background',c.primary,c.dark],['Secondary text on dark background',c.secondary,c.dark],
+    ['White text on dark background',W,c.dark],['Dark text on light neutral',c.dark,c.light]
+  ];
+  return rows.map(function(r){var q=ratio(r[1],r[2]);return {label:r[0],fg:r[1],bg:r[2],r:q,g:grade(q)};});
+}
+function linkColour(){
+  var W='#ffffff',c=S.colors;
+  var opts=[['Primary',c.primary],['Accent',c.accent],['Deep',c.deep]];
+  for(var i=0;i<opts.length;i++){if(ratio(opts[i][1],W)>=4.5)return {name:opts[i][0],hex:opts[i][1]};}
+  return {name:'Deep',hex:c.deep};
+}
+function buttonText(){
+  var c=S.colors;
+  if(ratio('#ffffff',c.primary)>=4.5)return 'white';
+  if(ratio(c.dark,c.primary)>=4.5)return 'dark';
+  return 'white (large text only)';
+}
+function sliderRule(k,v){
+  var t={
+    formal:['Write the way you talk. Use first names and contractions.','Friendly but professional. Contractions are fine, slang is not.','Polished and precise. Full sentences, no slang, no contractions in formal letters.'],
+    humour:['Keep it straight. Use humour only where it clearly helps.','A light touch of wit is welcome, never at the customer’s expense.','Wit is part of the brand. Every joke earns its place and never hides the point.'],
+    energy:['Calm and measured. Let the facts do the work.','Steady and positive. Active verbs, no hype.','Upbeat and confident. Short punchy sentences and active verbs.'],
+    tech:['Plain English. Explain any jargon the first time you use it.','Use industry terms only when the reader knows them.','Precise technical terms are fine. Assume the reader is informed.']
+  }[k];
+  return t[v<=2?0:v>=4?2:1];
+}
+function statement(){
+  var w=S.who.trim(),d=S.doWhat.trim(),o=S.outcome.trim();
+  if(!w||!d)return '';
+  return 'We help '+w+' '+d+(o?', so they can '+o:'')+'.';
+}
+function rules(){
+  var f=fonts(),L=linkColour(),c=S.colors,dos=[],donts=[];
+  var cl=CLEAR.filter(function(x){return x[0]===S.logo.clear;})[0][1];
+  dos.push('Keep clear space around the logo equal to '+cl+'.');
+  dos.push('Keep the logo at least '+S.logo.minDigital+'px wide on screen and '+S.logo.minPrint+'mm wide in print.');
+  if(S.logo.formats.length)dos.push('Use the supplied logo files ('+S.logo.formats.join(', ')+') and the variant that suits the background.');
+  dos.push('Use '+f.h+' for headings and '+f.b+' for body text.');
+  dos.push('Use '+L.name+' ('+L.hex.toUpperCase()+') for links and coloured text on white backgrounds.');
+  dos.push('Use white backgrounds for Word and PDF documents that may be printed.');
+  if(S.traits.length)dos.push('Sound '+S.traits.map(function(t){return t.toLowerCase();}).join(', ')+'.');
+  LOGO_DONTS.forEach(function(x){if(S.logo.donts.indexOf(x[0])>-1)donts.push('Never '+x[1].charAt(0).toLowerCase()+x[1].slice(1)+'.');});
+  [['Primary',c.primary],['Accent',c.accent],['Secondary',c.secondary]].forEach(function(p){var r=ratio(p[1],'#ffffff');if(r<4.5)donts.push('Never use '+p[0]+' ('+p[1].toUpperCase()+') as text on white. It fails WCAG AA contrast ('+r.toFixed(1)+':1).');});
+  donts.push('Never use dark backgrounds in Word or PDF documents intended for printing.');
+  var nb=activeBanned().length;if(nb)donts.push('Never use the banned words (see Voice).');
+  if(S.excl>=0&&S.excl<99)donts.push(S.excl===0?'Never use exclamation marks.':'Never use more than '+S.excl+' exclamation mark'+(S.excl===1?'':'s')+' per document.');
+  S.customDos.split('\n').map(function(x){return x.trim();}).filter(Boolean).forEach(function(x){dos.push(x);});
+  S.customDonts.split('\n').map(function(x){return x.trim();}).filter(Boolean).forEach(function(x){donts.push(x);});
+  return {dos:dos,donts:donts};
+}
+function activeBanned(){return S.banned.filter(function(w){return S.bannedOff.indexOf(w)<0;});}
+function colourRows(){
+  var c=S.colors,fail=ratio(c.primary,'#ffffff')<4.5;
+  var use={
+    primary:'Main brand colour. Logo, accents and key graphics.'+(fail?' Not for text on white.':' Also fine for headings and links on white.'),
+    secondary:'Supporting colour. Highlights, hover states and text on dark backgrounds.',
+    accent:'Calls to action, links and small highlights. Use sparingly.',
+    deep:'Headings, authority elements and table headers on white.',
+    dark:'Digital backgrounds only: website, social, slides. Not for print.',
+    light:'Soft panels, table rows and quiet backgrounds.',
+    white:'Document backgrounds, and text on dark or coloured backgrounds.'
+  };
+  var names={primary:'Primary',secondary:'Secondary',accent:'Accent',deep:'Deep',dark:'Dark background',light:'Light neutral',white:'White'};
+  var list=['primary','secondary','accent','deep','dark','light'].map(function(k){return {k:k,n:names[k],hex:c[k],use:use[k]};});
+  list.push({k:'white',n:names.white,hex:'#ffffff',use:use.white});
+  return list.map(function(r){var q=rgbOf(r.hex);r.rgb=q.join(', ');return r;});
+}
+function audienceNote(){return {team:'For internal use.',suppliers:'For internal use and sharing with approved designers and suppliers.',public:'Public brand guidelines.'}[S.audience]||'';}
+function stamp(){return new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});}
+
+/* ---------- the guide document ---------- */
+/* ---------- logo state, document rules, assistant notes, brief ---------- */
+function logoState(){
+  if(S.logoImg)return S.logoImg.concept?'draft':'final';
+  if(S.logo.status==='have')return 'final';
+  return 'interim';
+}
+function logoStateLabel(){
+  var ls=logoState();
+  if(ls==='draft')return 'Draft concept (to be replaced by final artwork)';
+  if(ls==='final')return S.logoImg?'Final artwork':'Final artwork (supplied as a separate file)';
+  return 'No logo file yet (use the interim text logo)';
+}
+function logoExt(){return S.logoImg&&/^data:image\/svg/.test(S.logoImg.src)?'svg':'png';}
+function logoFileName(){return slug()+'-logo'+(S.logoImg&&S.logoImg.concept?'-draft':'')+'.'+logoExt();}
+function interimColour(){return S.colors[S.interim.colorKey]||S.colors.deep;}
+function interimText(){var n=S.name.trim()||'Your Business',m=S.interim.caseMode;return m==='upper'?n.toUpperCase():m==='lower'?n.toLowerCase():n;}
+function interimRule(){var f=fonts();return 'Set the business name ("'+interimText()+'") in '+f.h+' bold, in '+cap(S.interim.colorKey)+' ('+interimColour().toUpperCase()+'). If '+f.h+' is not available, use '+f.hs+' bold. This can be typed straight into Word, Docs or a presentation.';}
+function docRules(){
+  var d=S.docs,c=S.colors,f=fonts(),sc=SCALES[S.scale],L=linkColour();
+  var mm={narrow:15,standard:20,wide:25}[d.margins]||20;
+  var dateEx={long:'14 November 2026',us:'November 14, 2026',short:'14/11/2026',iso:'2026-11-14'}[d.dateFmt]||'14 November 2026';
+  var pos={left:'top left',center:'top centre',right:'top right'}[d.logoPos]||'top left';
+  var ft=d.footer.trim()||((S.name.trim()||'Business name')+(S.website.trim()?' \u00b7 '+S.website.trim():''));
+  var tb=d.tables==='banded'?'Header row filled with Deep ('+c.deep.toUpperCase()+') with white bold text. Alternate rows in Light neutral ('+c.light.toUpperCase()+'). Thin light grey lines only.':'Plain table: bold header row with a Deep ('+c.deep.toUpperCase()+') bottom border and no fills.';
+  var out=[
+    ['Page',(d.page==='A4'?'A4 (210 x 297 mm)':'US Letter (8.5 x 11 in)')+', portrait, '+mm+'mm margins, white background.'],
+    ['Logo','Place the logo at the '+pos+' of '+(d.logoPages==='all'?'every page':'the first page only')+', '+d.logoWidth+'mm wide, with clear space around it. Never stretch, recolour or restyle it.'],
+    ['Headings','Use '+f.h+' bold in Deep ('+c.deep.toUpperCase()+'). Sizes: H1 '+sc.h1+'pt, H2 '+sc.h2+'pt, H3 '+sc.h3+'pt. '+(d.numbering==='yes'?'Number the headings (1, 1.1, 1.2).':'Do not number headings.')+' If '+f.h+' is not installed, use '+f.hs+'.'],
+    ['Body text','Use '+f.b+' at '+sc.body+'pt in Dark ('+c.dark.toUpperCase()+') on white, left-aligned, single line spacing with a space after each paragraph. If '+f.b+' is not installed, use '+f.bs+'.'],
+    ['Links','Use '+L.name+' ('+L.hex.toUpperCase()+'), underlined.'],
+    ['Tables',tb],
+    ['Footer','Footer text: '+ft+(d.pageNumbers==='yes'?', with "Page X of Y" at the right':'')+'. Small ('+sc.small+'pt) and grey. No header text.'],
+    ['Dates','Write dates like this: '+dateEx+'.'],
+    ['Sign-off',d.signoff.trim()||'None set.'],
+    ['Referring to us',d.refer==='we'?'Write as "we" and "you". Use the business name sparingly.':'Refer to the business by name, in the third person.'],
+    ['Used for',d.types.length?d.types.join(', ')+'.':'Not specified.']
+  ];
+  return out;
+}
+function claudeNotes(){
+  var n=S.name.trim()||'this business',ls=logoState(),file=logoFileName(),logo;
+  if(ls==='draft')logo='The logo is a DRAFT concept, supplied as the file "'+file+'". Place it as set out in the Documents section, and tell the user in your closing note that the logo is a draft to be replaced by final artwork.';
+  else if(ls==='final'&&S.logoImg)logo='The final logo is supplied as the file "'+file+'". Place it exactly as supplied, as set out in the Documents section.';
+  else if(ls==='final')logo='Final artwork exists but is supplied as a separate file. If a logo file is attached to the conversation, place it exactly as supplied. If not, use the interim text logo and tell the user the logo file is missing.';
+  else logo='There is no logo file yet. Use the interim text logo described below, placed as set out in the Documents section. Do not invent or draw a logo.';
+  return {
+    intro:'Use this guide whenever you are asked to write, rewrite, format or review a document for '+n+'. Follow it exactly.',
+    steps:[
+      'Keep the facts and meaning of the original document. Only change wording where it breaks the voice rules.',
+      'Rewrite the wording to match the Voice section. Remove any banned words and respect the exclamation mark limit.',
+      'Use only the colours listed here, with their exact hex codes. Do not invent new colours.',
+      'Use the fonts listed here. If a font is not available in the program being used, use the listed substitute.',
+      'Lay the document out as set out in the Documents section.',
+      'Handle the logo as described under Logo.',
+      'Finish with a short note listing anything you could not follow, and any assumptions you made.'
+    ],
+    logo:logo,
+    never:[
+      'Never redraw, recreate, recolour or retype the logo.',
+      'Never use dark backgrounds for documents that may be printed.',
+      'Never use a colour as text on white where this guide says it fails contrast.',
+      'Never add decorative effects such as shadows, gradients or clip art.'
+    ]
+  };
+}
+function brief(){
+  var nm=S.name.trim()||'Your business',cn=claudeNotes(),f=fonts(),L=linkColour(),rl=rules(),m=monoInfo(),st=statement(),o=[];
+  var cl=CLEAR.filter(function(x){return x[0]===S.logo.clear;})[0][1];
+  o.push('# '+nm+' brand guide','Version 1.0, '+stamp(),'','This file tells Claude, or any other assistant or designer, how to write and format documents for '+nm+'. Keep it with your documents and follow it exactly.','');
+  o.push('## How to use this guide',cn.intro,'');
+  cn.steps.forEach(function(x,i){o.push((i+1)+'. '+x);});
+  o.push('','## Never');cn.never.forEach(function(x){o.push('- '+x);});
+  o.push('','## About us');
+  if(S.line.trim())o.push(S.line.trim());
+  if(st)o.push(st);
+  o.push('Strapline: '+(S.strap.trim()||'(none yet)'));
+  if(S.strap2.trim())o.push('Secondary tagline: '+S.strap2.trim());
+  if(S.website.trim())o.push('Website: '+S.website.trim());
+  o.push('','## Voice');
+  if(S.traits.length){o.push('We sound: '+S.traits.map(function(t){return t.toLowerCase();}).join(', ')+'.');S.traits.forEach(function(t){var p=PERS.filter(function(x){return x[0]===t;})[0];o.push('- '+t+', not '+(p?p[1]:''));});}
+  SLIDERS.forEach(function(x){o.push('- '+x.n+': '+sliderRule(x.k,S.sliders[x.k]));});
+  o.push('- '+(S.contractions==='yes'?'Use contractions.':'Avoid contractions.'),'- '+(S.spelling==='UK'?'Use British English spelling.':'Use American English spelling.'),'- '+(S.excl===0?'No exclamation marks.':S.excl>=99?'Exclamation marks are fine in moderation.':'No more than '+S.excl+' exclamation mark'+(S.excl===1?'':'s')+' per document.'));
+  var ab=activeBanned();if(ab.length)o.push('','Words never to use: '+ab.join(', ')+'.');
+  if(S.love.trim())o.push('Words we like: '+S.love.trim()+'.');
+  o.push('','## Colours');
+  colourRows().forEach(function(r){o.push('- '+r.n+': '+r.hex.toUpperCase()+' (RGB '+r.rgb+'). '+r.use);});
+  o.push('- For links and coloured text on white use '+L.name+' ('+L.hex.toUpperCase()+').','- On Primary buttons use '+buttonText()+' text.');
+  checks().filter(function(x){return x.r<4.5;}).forEach(function(x){o.push('- Do not use: '+x.label.toLowerCase()+' ('+x.r.toFixed(1)+':1, too little contrast).');});
+  o.push('','## Fonts','- Headings: '+f.h+' (if not installed, use '+f.hs+')','- Body text: '+f.b+' (if not installed, use '+f.bs+')');
+  if(m.w)o.push('- Code and accents: '+m.n+' (if not installed, use Courier New)');
+  o.push('','## Documents');docRules().forEach(function(r){o.push('- '+r[0]+': '+r[1]);});
+  o.push('','## Logo','- Status: '+logoStateLabel()+'.','- '+cn.logo);
+  if(S.logoImg)o.push('- File: '+logoFileName()+' (supplied with this guide).');
+  o.push('- Interim text logo: '+interimRule(),'- Clear space: '+cl+', on every side.','- Minimum width: '+S.logo.minDigital+'px on screen and '+S.logo.minPrint+'mm in print.');
+  if(S.logo.variants.length)o.push('- Versions: '+S.logo.variants.join('; ')+'.');
+  o.push('','## Do');rl.dos.forEach(function(x){o.push('- '+x);});
+  o.push('','## Do not');rl.donts.forEach(function(x){o.push('- '+x);});
+  if(S.contact.trim())o.push('','## Questions about this guide',S.contact.trim());
+  return o.join('\n');
+}
+
+var DOC_CSS=[
+'.doc{font-family:var(--bf);color:#1a1d24;background:#fff;font-size:10.5pt;line-height:1.5}',
+'.doc *{box-sizing:border-box}',
+'.doc h1,.doc h2,.doc h3{font-family:var(--hf);margin:0;line-height:1.15}',
+'.doc .cover{background:var(--k);color:#fff;padding:48px 32px 40px}',
+'.doc .eyebrow{font-size:9pt;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin-bottom:28px}',
+'.doc .cover h1{font-size:var(--h1);font-weight:700;color:#fff}',
+'.doc .cover .strap{margin:14px 0 0;font-size:calc(var(--body)*1.35);color:var(--cs)}',
+'.doc .cover .sub{margin:28px 0 0;font-size:9pt;opacity:.7}',
+'.doc .bar{height:6px;background:linear-gradient(90deg,var(--p) 0 33%,var(--s) 33% 55%,var(--a) 55% 80%,var(--d) 80%)}',
+'.doc section{padding:28px 32px;border-top:1px solid #e4e6eb;break-inside:avoid}',
+'.doc h2{font-size:var(--h2);font-weight:700;color:var(--d);margin-bottom:6px}',
+'.doc h3{font-size:var(--h4);color:var(--d);margin:16px 0 6px}',
+'.doc p{margin:0 0 8px}',
+'.doc .muted{color:#555d6b;font-size:9.5pt}',
+'.doc table{width:100%;border-collapse:collapse;margin:10px 0;font-size:9.5pt}',
+'.doc th{background:var(--d);color:#fff;text-align:left;padding:7px 9px;font-weight:600}',
+'.doc td{padding:8px 9px;border-bottom:1px solid #e4e6eb;vertical-align:middle}',
+'.doc .sw{display:block;width:54px;height:34px;border-radius:5px;border:1px solid rgba(0,0,0,.18)}',
+'.doc .hex{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9pt;white-space:nowrap}',
+'.doc .call{border-left:4px solid var(--p);background:#f4f6f9;padding:10px 14px;margin:12px 0;font-size:9.5pt}',
+'.doc .call b{color:var(--d)}',
+'.doc .pass{color:#0d6b3a;font-weight:700}.doc .mid{color:#8a5a00;font-weight:700}.doc .fail{color:#b42318;font-weight:700}',
+'.doc .scale td:first-child{width:28%;color:#555d6b;font-size:9pt}',
+'.doc .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}',
+'.doc .two h3{margin-top:0}',
+'.doc ul{margin:0;padding-left:18px}.doc li{margin-bottom:5px}',
+'.doc .do li::marker{color:#0d6b3a;content:"\\2713  "}.doc .dont li::marker{color:#b42318;content:"\\2717  "}',
+'.doc .trait{display:flex;gap:6px;flex-wrap:wrap}',
+'.doc .tag{border:1px solid #cfd4dc;border-radius:999px;padding:2px 10px;font-size:9.5pt;background:#f7f8fa}',
+'.doc .tag.ban{text-decoration:line-through;color:#555d6b}',
+'.doc img[data-logo]{max-width:100%;height:auto}',
+'.doc .logochip{display:inline-block;background:#fff;border-radius:8px;padding:10px 14px;margin-bottom:26px}',
+'.doc .logochip img{display:block;max-height:52px;max-width:240px}',
+'.doc .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}',
+'.doc .tiles div{display:grid;place-items:center;padding:18px;border-radius:8px;min-height:92px}',
+'.doc .tiles img{max-height:56px;max-width:100%}',
+'.doc .foot{padding:20px 32px;background:var(--l);font-size:9pt;color:#444c5a}',
+'.doc .empty{color:#8a909b;font-style:italic}',
+'@media (max-width:600px){.doc .two{grid-template-columns:1fr}.doc section,.doc .cover,.doc .foot{padding-left:18px;padding-right:18px}}'
+].join('\n');
+
+function docVars(){
+  var c=S.colors,f=fonts(),sc=SCALES[S.scale],m=monoInfo();
+  var csColor=ratio(c.primary,c.dark)>=4.5?c.primary:c.secondary;
+  var hf=(f.hgoogle?"'"+f.h+"',":'')+(f.hs?f.hs+',':'')+f.hg;
+  var bf=(f.bgoogle?"'"+f.b+"',":'')+(f.bs?f.bs+',':'')+f.bgn;
+  return '--p:'+c.primary+';--s:'+c.secondary+';--a:'+c.accent+';--d:'+c.deep+';--k:'+c.dark+';--l:'+c.light+';--cs:'+csColor+';--hf:'+hf+';--bf:'+bf+';--h1:'+sc.h1*1.35+'pt;--h2:'+sc.h2+'pt;--h4:'+sc.h4+'pt;--body:'+sc.body+'pt';
+}
+var EXPORT=false;
+function logoTag(style){
+  if(!S.logoImg)return '';
+  return '<img data-logo alt="'+esc((S.name.trim()||'Brand')+' logo')+'"'+(style?' style="'+style+'"':'')+(EXPORT?' src="'+esc(S.logoImg.src)+'"':'')+'>';
+}
+function fillLogos(){
+  if(!S.logoImg)return;
+  document.querySelectorAll('#doc img[data-logo]').forEach(function(i){i.src=S.logoImg.src;});
+}
+function docInner(){
+  var name=S.name.trim()||'Your business name';
+  var f=fonts(),sc=SCALES[S.scale],L=linkColour(),rl=rules(),ck=checks(),st=statement(),m=monoInfo();
+  var h='';
+  h+='<header class="cover">'+(S.logoImg?'<div class="logochip">'+logoTag()+'</div>':'')+'<div class="eyebrow">Brand style guide · v1.0 · '+esc(stamp())+'</div><h1>'+esc(name)+'</h1>'+(S.strap.trim()?'<p class="strap">'+esc(S.strap.trim())+'</p>':'')+'<p class="sub">'+esc(audienceNote())+(S.website.trim()?' · '+esc(S.website.trim()):'')+'</p></header><div class="bar"></div>';
+  if(st||S.line.trim()||S.who.trim()){
+    h+='<section><h2>Who we are</h2>';
+    if(S.line.trim())h+='<p>'+esc(S.line.trim())+'</p>';
+    if(st)h+='<p><b>'+esc(st)+'</b></p>';
+    h+='</section>';
+  }
+  h+='<section><h2>Taglines</h2><h3>Primary strapline</h3>'+(S.strap.trim()?'<p style="font-size:calc(var(--body)*1.4);font-family:var(--hf);color:var(--d)">'+esc(S.strap.trim())+'</p><p class="muted">Use everywhere. Appears on every branded touchpoint.</p>':'<p class="empty">Add a strapline in step 1.</p>')+'<h3>Secondary tagline</h3>'+(S.strap2.trim()?'<p>'+esc(S.strap2.trim())+'</p><p class="muted">Supporting copy only. Never use it as a co-headline.</p>':'<p class="empty">None chosen.</p>')+'</section>';
+  h+='<section><h2>Colour palette</h2><p class="muted">Every colour has a job. Please don’t improvise. Dark backgrounds are for digital only; print and Word documents use white.</p><table><tr><th>Swatch</th><th>Name</th><th>Hex</th><th>RGB</th><th>When to use</th></tr>';
+  colourRows().forEach(function(r){h+='<tr><td><span class="sw" style="background:'+r.hex+'"></span></td><td><b>'+esc(r.n)+'</b></td><td class="hex">'+r.hex.toUpperCase()+'</td><td class="hex">'+r.rgb+'</td><td>'+esc(r.use)+'</td></tr>';});
+  h+='</table>';
+  var fails=ck.filter(function(x){return x.r<4.5;});
+  h+='<div class="call"><b>Accessibility.</b> For links and coloured text on white, use '+esc(L.name)+' ('+L.hex.toUpperCase()+'). On Primary buttons, use '+esc(buttonText())+' text.'+(ratio(S.colors.primary,'#ffffff')<4.5?' Never use Primary as text on white: it fails WCAG AA ('+ratio(S.colors.primary,'#ffffff').toFixed(1)+':1).':'')+'</div>';
+  h+='<h3>Contrast checks</h3><table><tr><th>Combination</th><th>Ratio</th><th>Result</th></tr>';
+  ck.forEach(function(x){var cls=x.g[1]==='ok'?'pass':x.g[1]==='mid'?'mid':'fail';h+='<tr><td><span style="display:inline-block;padding:1px 8px;border-radius:4px;background:'+x.bg+';color:'+x.fg+';border:1px solid #cfd4dc;font-weight:600;margin-right:8px">Aa</span>'+esc(x.label)+'</td><td>'+x.r.toFixed(1)+':1</td><td class="'+cls+'">'+x.g[0]+'</td></tr>';});
+  h+='</table><p class="muted">WCAG AA needs 4.5:1 for normal text and 3:1 for large text (about 18pt, or 14pt bold).</p></section>';
+  h+='<section><h2>Typography</h2><p>Headings: <b>'+esc(f.h)+'</b>. Body: <b>'+esc(f.b)+'</b>.'+(m.w?' Code and accents: <b>'+esc(m.n)+'</b>.':'')+'</p><p class="muted">'+(f.custom?'Fonts must be available on Google Fonts. ':'Free from Google Fonts (fonts.google.com). ')+'Where they are not installed, such as in Word, use '+esc(f.hs)+(f.bs!==f.hs?' for headings and '+esc(f.bs)+' for body text':'')+(m.w?' and Courier New for code':'')+'. Sizes below are for documents.</p><table class="scale"><tr><th>Style</th><th>Specimen</th></tr>';
+  [['H1 · '+sc.h1+'pt bold','h1',sc.h1,'hf',700,'Hero title'],['H2 · '+sc.h2+'pt bold','h2',sc.h2,'hf',700,'Section heading'],['H3 · '+sc.h3+'pt bold','h3',sc.h3,'hf',700,'Subsection'],['H4 · '+sc.h4+'pt bold','h4',sc.h4,'hf',700,'Card or label'],['Body · '+sc.body+'pt regular','b',sc.body,'bf',400,'Clear, direct copy that sounds like your business.'],['Small · '+sc.small+'pt regular','s',sc.small,'bf',400,'Captions, footnotes and table text.']].forEach(function(r){
+    h+='<tr><td>'+r[0]+'</td><td style="font-family:var(--'+r[3]+');font-weight:'+r[4]+';font-size:'+r[2]+'pt;line-height:1.2;color:'+(r[3]==='hf'?'var(--d)':'#1a1d24')+'">'+esc(r[5])+'</td></tr>';
+  });
+  h+='</table>';
+  if(m.w)h+='<p style="font-family:\''+esc(m.n)+'\',\'Courier New\',monospace;font-size:10pt;background:#f4f6f9;padding:8px 12px;border-radius:6px">'+esc(S.colors.primary)+' | v1.0 | '+esc((S.name.trim()||'brand').toLowerCase().replace(/\s+/g,'_'))+'.txt</p>';
+  h+='</section>';
+  var cl=CLEAR.filter(function(x){return x[0]===S.logo.clear;})[0][1];
+  h+='<section><h2>Logo</h2>';
+  h+='<p><b>Status:</b> '+esc(logoStateLabel())+'.</p>';
+  if(S.logo.status==='none'&&!S.logoImg)h+='<p class="empty">No logo file yet. Use the interim text logo below.</p>';
+  else{
+    if(S.logo.status==='working'||(S.logo.status==='make'&&!S.logoImg))h+='<p class="muted">Logo in development. These rules apply to the final files.</p>';
+    if(S.logoImg){
+      var pad=Math.round(48*(S.logo.clear==='half'?0.5:0.25));
+      h+=(S.logoImg.concept?'<div class="call"><b>Draft concept.</b> This logo is a starting idea created in the BarelyBranded, not final artwork. Replace it with finished files from a designer before using it widely.</div>':'')+'<h3>Our logo</h3><div class="tiles"><div style="background:#fff;border:1px solid #e4e6eb">'+logoTag()+'</div><div style="background:var(--k)">'+logoTag()+'</div><div style="background:var(--p)">'+logoTag()+'</div></div><p class="muted">Shown on white, on the dark background and on Primary. If the logo is hard to see on any of these, use a different variant there.</p>';
+      h+='<h3>Clear space</h3><div style="display:inline-block;padding:'+pad+'px;border:1px dashed #8a93a3;background:#fafbfc">'+logoTag('height:48px;width:auto;display:block')+'</div><p class="muted">Keep at least this much clear space on every side ('+esc(cl)+').</p>';
+      h+='<h3>Minimum size</h3><div style="padding:6px 0">'+logoTag('width:'+Math.max(20,S.logo.minDigital)+'px;max-width:100%;height:auto;display:block')+'</div><p class="muted">Never smaller than '+S.logo.minDigital+'px wide on screen or '+S.logo.minPrint+'mm in print.</p>';
+    }
+    h+='<h3>Variants</h3>'+(S.logo.variants.length?'<ul>'+S.logo.variants.map(function(v){return '<li>'+esc(v)+'</li>';}).join('')+'</ul>':'<p class="empty">None selected.</p>');
+    h+='<h3>Size and space</h3><ul><li>Clear space: '+esc(cl)+', on every side.</li><li>Minimum width: '+S.logo.minDigital+'px on screen, '+S.logo.minPrint+'mm in print.</li>'+(S.logo.formats.length?'<li>Files supplied as '+esc(S.logo.formats.join(', '))+'. Always use the supplied files and prefer vector formats.</li>':'')+'</ul>';
+  }
+  if(!(logoState()==='final'&&S.logoImg))h+='<h3>Interim text logo</h3><div style="display:inline-block;padding:14px 20px;border:1px dashed #b7bdc8;border-radius:8px"><span style="font-family:var(--hf);font-weight:700;font-size:26pt;color:'+interimColour()+'">'+esc(interimText())+'</span></div><p class="muted">'+esc(interimRule())+'</p>';
+  h+='</section>';
+  h+='<section><h2>Documents</h2><p class="muted">How letters, reports, proposals and other documents should look.</p><table><tr><th>Area</th><th>Rule</th></tr>'+docRules().map(function(r){return '<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td></tr>';}).join('')+'</table></section>';
+  h+='<section><h2>Do and don’t</h2><div class="two"><div><h3>Do</h3><ul class="do">'+rl.dos.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div><div><h3>Don’t</h3><ul class="dont">'+rl.donts.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div></div></section>';
+  h+='<section><h2>Voice and personality</h2>';
+  if(S.traits.length){
+    h+='<h3>Personality</h3><p style="font-family:var(--hf);font-size:calc(var(--body)*1.3);color:var(--d)">'+S.traits.map(function(t){return esc(cap(t))+'.';}).join(' ')+'</p><ul>'+S.traits.map(function(t){var p=PERS.filter(function(x){return x[0]===t;})[0];return '<li><b>'+esc(t)+'</b>, not '+esc(p?p[1]:'')+'</li>';}).join('')+'</ul>';
+  }else h+='<p class="empty">Pick a few personality words in step 2.</p>';
+  h+='<h3>How we write</h3><ul>'+SLIDERS.map(function(s){return '<li><b>'+s.n+':</b> '+esc(sliderRule(s.k,S.sliders[s.k]))+'</li>';}).join('')+'<li>'+(S.contractions==='yes'?'Use contractions (we’re, you’ll).':'Avoid contractions in written copy.')+'</li><li>'+esc(S.spelling==='UK'?'Use British English spelling.':'Use American English spelling.')+'</li><li>'+(S.excl===0?'No exclamation marks.':S.excl>=99?'Exclamation marks are fine in moderation.':'Maximum '+S.excl+' exclamation mark'+(S.excl===1?'':'s')+' per document.')+'</li></ul>';
+  var ab=activeBanned();
+  h+='<h3>Words we never use</h3>'+(ab.length?'<div class="trait">'+ab.map(function(w){return '<span class="tag ban">'+esc(w)+'</span>';}).join('')+'</div>':'<p class="empty">None.</p>');
+  if(S.love.trim())h+='<h3>Words we like</h3><p>'+esc(S.love.trim())+'</p>';
+  h+='</section>';
+  var cn=claudeNotes();
+  h+='<section><h2>Using this guide with Claude</h2><p>'+esc(cn.intro)+'</p><ol>'+cn.steps.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol><h3>Logo</h3><p>'+esc(cn.logo)+'</p><h3>Never</h3><ul class="dont">'+cn.never.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></section>';
+  h+='<footer class="foot">'+esc(name)+' · Brand style guide v1.0 · '+esc(stamp())+(S.contact.trim()?'<br>Questions about brand use? '+esc(S.contact.trim()):'')+'</footer>';
+  return h;
+}
+function docHTML(){return '<div class="doc" style="'+docVars()+'"><style>'+DOC_CSS+'</style>'+docInner()+'</div>';}
+
+function markdown(){return brief();}
+function exportHTML(){
+  EXPORT=true;var body=docHTML();EXPORT=false;
+  var links=usedFonts().map(function(x){return '<link rel="stylesheet" href="'+fontUrl(x[0],x[1])+'">';}).join('\n');
+  var name=esc(S.name.trim()||'Brand')+' Brand Style Guide';
+  return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+name+'</title>\n'+links+'\n<style>body{margin:0;background:#e9ebef}.doc{max-width:860px;margin:0 auto}@page{size:A4;margin:12mm}#pbar{position:sticky;top:0;z-index:9;background:#14233f;color:#fff;font:15px/1.4 Arial,sans-serif;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}#pbar button{font:inherit;font-weight:700;padding:8px 14px;border:0;border-radius:6px;background:#fff;color:#14233f;cursor:pointer}@media print{#pbar{display:none}body{background:#fff}.doc{max-width:none}.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div id="pbar"><button type="button" onclick="window.print()">Save as PDF / Print</button><span>In the window that opens, set Destination (or Printer) to <b>Save as PDF</b>, then click Save.</span></div>'+body+'</body></html>';
+}
+
+/* ---------- form builders ---------- */
+function field(label,k,opts){
+  opts=opts||{};var id=fid(k);var v=getp(S,k);
+  return '<div class="f"><label for="'+id+'">'+label+'</label>'+(opts.area?'<textarea id="'+id+'" data-k="'+k+'" placeholder="'+esc(opts.ph||'')+'">'+esc(v)+'</textarea>':'<input type="'+(opts.type||'text')+'" id="'+id+'" data-k="'+k+'" value="'+esc(v)+'" placeholder="'+esc(opts.ph||'')+'"'+(opts.type==='number'?' min="1"':'')+'>')+(opts.hint?'<small>'+opts.hint+'</small>':'')+'</div>';
+}
+function selectField(label,k,options){
+  var id=fid(k),v=String(getp(S,k));
+  return '<div class="f"><label for="'+id+'">'+label+'</label><select id="'+id+'" data-k="'+k+'">'+options.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===v?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></div>';
+}
+function chip(act,val,label,on,extra){return '<button type="button" class="chip '+(extra||'')+'" data-act="'+act+'" data-v="'+esc(val)+'" aria-pressed="'+(on?'true':'false')+'">'+esc(label)+'</button>';}
+
+var STEP_VIEW=[stepAbout,stepVoice,stepColour,stepType,stepLogo,stepDocs,stepRules,stepExport];
+
+function stepAbout(){
+  return '<h2>About your business</h2><p class="lead">The basics that open the guide. Rough answers are fine, you can edit everything later.</p>'+
+  '<div class="group">'+field('Business name','name',{ph:'e.g. Hartley Garden Services'})+field('What you do, in one line','line',{ph:'e.g. Garden design and maintenance for busy homeowners'})+'</div>'+
+  '<div class="group"><h3>Not sure how to describe it?</h3><div class="help"><b>Fill in the blanks</b>Answer three short questions and we’ll build a positioning statement. It makes a good base for a strapline.</div>'+
+  field('Who do you help?','who',{ph:'e.g. busy homeowners'})+field('What do you help them do?','doWhat',{ph:'e.g. keep their garden looking great'})+field('What do they get out of it?','outcome',{ph:'e.g. spend weekends relaxing instead of weeding'})+
+  '<div class="help" id="stmt"></div></div>'+
+  '<div class="group"><h3>Strapline</h3>'+field('Primary strapline','strap',{ph:'A short line that sums you up',hint:'Aim for five words or fewer. Say what you do, the result you deliver, or what makes you different.'})+field('Secondary tagline (optional)','strap2',{ph:'Supporting copy only',hint:'Leave blank if one line is enough.'})+'</div>'+
+  '<div class="group"><h3>Using the guide</h3>'+selectField('Who will see this guide?','audience',[['team','Just me and my team'],['suppliers','Designers, suppliers and freelancers too'],['public','Anyone (public brand guidelines)']])+
+  '<div class="row">'+field('Website (optional)','website',{ph:'example.com'})+field('Contact for brand questions','contact',{ph:'name@example.com'})+'</div></div>';
+}
+function stepVoice(){
+  var h='<h2>Voice and personality</h2><p class="lead">How you sound matters as much as how you look. Pick up to four words that describe your personality.</p>';
+  h+='<div class="group"><div class="chips" role="group" aria-label="Personality words">'+PERS.map(function(p){return chip('trait',p[0],p[0],S.traits.indexOf(p[0])>-1);}).join('')+'</div><div class="help" id="traitHelp"></div></div>';
+  h+='<div class="group"><h3>Tone dials</h3><div class="help"><b>Not sure where you sit?</b>Tap the line that sounds more like you. It moves the dial for you.</div>';
+  SLIDERS.forEach(function(s){
+    var pr=PAIRS.filter(function(p){return p.k===s.k;})[0],v=S.sliders[s.k];
+    h+='<div class="slider"><div class="lab"><span>'+s.n+'</span><span id="sv-'+s.k+'">'+v+' / 5</span></div><input type="range" min="1" max="5" step="1" id="'+fid('sliders.'+s.k)+'" data-k="sliders.'+s.k+'" aria-label="'+s.n+'"><div class="ends"><span>'+s.lo+'</span><span>'+s.hi+'</span></div>'+
+    '<div class="pair" role="group" aria-label="'+esc(pr.q)+'"><button type="button" class="card" data-act="pair" data-k="'+s.k+'" data-v="2" aria-pressed="'+(v<=2)+'">'+esc(pr.a)+'</button><button type="button" class="card" data-act="pair" data-k="'+s.k+'" data-v="4" aria-pressed="'+(v>=4)+'">'+esc(pr.b)+'</button></div></div>';
+  });
+  h+='</div><div class="group"><h3>Writing habits</h3><div class="row">'+selectField('Spelling','spelling',[['UK','British English'],['US','American English']])+selectField('Contractions (we’re, you’ll)','contractions',[['yes','Use them'],['no','Avoid them']])+selectField('Exclamation marks','excl',[['0','None'],['1','One per document'],['2','Two per document'],['99','No limit']])+'</div></div>';
+  h+='<div class="group"><h3>Words we never use</h3><p class="lead" style="margin:0">Corporate filler makes everyone sound the same. Tap a word to ban or allow it, and add your own.</p><div class="chips" id="banChips">'+banChips()+'</div><div class="row"><input type="text" id="banInput" placeholder="Add a word or phrase" aria-label="Add a banned word"><button type="button" class="btn" data-act="banAdd" style="flex:0 0 auto">Add</button></div></div>';
+  h+='<div class="group">'+field('Words and phrases you like (optional)','love',{ph:'e.g. straightforward, sorted, proper job',hint:'Separate with commas.'})+'</div>';
+  return h;
+}
+function banChips(){return S.banned.map(function(w){return chip('ban',w,w,S.bannedOff.indexOf(w)<0,'ban');}).join('');}
+function stepColour(){
+  var h='<h2>Colour</h2><p class="lead">Choose a mood or enter a colour you already use. We’ll build a palette where every colour has a job, and check it for readability.</p>'+logoColoursGroup();
+  h+='<div class="group"><h3>How should your brand feel?</h3><div class="cards">'+MOODS.map(function(m){var p=genPalette(m.c);return '<button type="button" class="card" data-act="mood" data-v="'+m.id+'" aria-pressed="'+(S.mood===m.id)+'"><span class="sw"><i style="background:'+p.primary+'"></i><i style="background:'+p.secondary+'"></i><i style="background:'+p.accent+'"></i><i style="background:'+p.deep+'"></i><i style="background:'+p.dark+'"></i></span><span class="nm">'+m.n+'</span></button>';}).join('')+'</div>';
+  h+='<div class="help"><b>Already have a brand colour?</b>Type it below and we’ll build the supporting colours around it.</div><div class="row"><div class="f"><label for="ownHex">Your main colour (hex code)</label><input type="text" id="ownHex" placeholder="#1D5FB8"></div><button type="button" class="btn" data-act="own" style="flex:0 0 auto;align-self:end">Build palette</button></div></div>';
+  h+='<div class="group"><h3>Your palette</h3><p class="lead" style="margin:0">Fine-tune any colour. Use the swatch or type a hex code.</p>';
+  COLOR_ROLES.forEach(function(r){var k='colors.'+r[0],v=S.colors[r[0]];h+='<div class="crow"><label for="'+fid(k)+'-t"><b>'+r[1]+'</b></label><div class="hexrow"><input type="color" id="'+fid(k)+'" data-k="'+k+'" value="'+v+'" aria-label="'+r[1]+' colour picker"><input type="text" id="'+fid(k)+'-t" data-k="'+k+'" data-hex="1" value="'+v.toUpperCase()+'"></div><p>'+r[2]+'</p></div>';});
+  h+='<button type="button" class="btn" data-act="regen">Rebuild supporting colours from Primary</button></div>';
+  h+='<div class="group"><h3>Readability check</h3><div id="contrastLive"></div></div>';
+  return h;
+}
+function contrastLive(){
+  return '<table class="ct">'+checks().map(function(x){return '<tr><td><span class="demo" style="background:'+x.bg+';color:'+x.fg+';border:1px solid var(--line)">Aa</span></td><td>'+esc(x.label)+'</td><td>'+x.r.toFixed(1)+':1</td><td><span class="pill '+x.g[1]+'">'+x.g[0]+'</span></td></tr>';}).join('')+'</table><p class="help" style="margin:10px 0 0">Aim for AA (4.5:1) wherever text sits on a colour. Where something fails, the guide tells people which colour to use instead.</p>';
+}
+function stepType(){
+  FONTS.forEach(function(f){loadFont(f.h,f.hw);loadFont(f.b,f.bw);});
+  var h='<h2>Typography</h2><p class="lead">Pick a pairing: one font for headings, one for body text. All of these are free on Google Fonts.</p><div class="group"><div class="cards">';
+  FONTS.forEach(function(f){h+='<button type="button" class="card" data-act="font" data-v="'+f.id+'" aria-pressed="'+(S.font.id===f.id)+'"><span class="nm">'+f.n+'</span><span style="font-family:\''+f.h+'\','+f.hg+';font-size:1.25rem;line-height:1.1;font-weight:700">'+esc(S.name.trim()||'Your business')+'</span><span style="font-family:\''+f.b+'\','+f.bgn+';font-size:.85rem;color:var(--muted)">'+f.h+' + '+f.b+'</span></button>';});
+  h+='<button type="button" class="card" data-act="font" data-v="custom" aria-pressed="'+(S.font.id==='custom')+'"><span class="nm">I have my own fonts</span><span style="font-size:.85rem;color:var(--muted)">Enter Google Fonts names</span></button></div>';
+  if(S.font.id==='custom')h+='<div class="row">'+field('Heading font','font.customH',{ph:'e.g. Poppins'})+field('Body font','font.customB',{ph:'e.g. Inter'})+'</div>'+selectField('Fallback font for Word','font.customSub',[['Arial','Arial'],['Georgia','Georgia'],['Calibri','Calibri'],['Times New Roman','Times New Roman']]);
+  h+='</div><div class="group"><h3>Code or accent font</h3><p class="lead" style="margin:0">Optional. A monospace face gives a technical, signature feel to small accents.</p>'+selectField('Accent font','mono',MONOS.map(function(m){return [m.n,m.n];}))+'</div>';
+  h+='<div class="group"><h3>Size scale</h3><div class="help"><b>Not sure?</b>Standard works for most documents. Choose Generous for older readers or presentations.</div><div class="cards">'+Object.keys(SCALES).map(function(k){var s=SCALES[k];return '<button type="button" class="card" data-act="scale" data-v="'+k+'" aria-pressed="'+(S.scale===k)+'"><span class="nm">'+s.n+'</span><span style="font-size:.85rem;color:var(--muted)">H1 '+s.h1+'pt · body '+s.body+'pt</span></button>';}).join('')+'</div></div>';
+  return h;
+}
+function logoUpload(){
+  var h='<div class="group"><h3>Your logo file</h3><div class="help"><b>Optional, but it helps</b>Upload your logo and the guide will show it on light, dark and brand-colour backgrounds. We\u2019ll also pull out its colours so you can use them in your palette. It\u2019s saved with your draft.</div>';
+  if(S.logoImg)h+='<div class="logoprev"><img src="'+esc(S.logoImg.src)+'" alt="Your uploaded logo"><div><b>'+esc(S.logoImg.name)+'</b></div><button type="button" class="btn" data-act="logoRemove">Remove</button></div>';
+  h+='<div class="f"><label for="logoFile">'+(S.logoImg?'Replace logo':'Upload logo')+' (PNG, JPG, SVG or WebP)</label><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp"></div><div class="status" id="logoMsg"></div></div>';
+  return h;
+}
+function logoColoursGroup(){
+  if(!S.logoColors||!S.logoColors.length)return '<div class="help"><b>Have a logo?</b>Upload it in the Logo step and its colours will appear here, ready to use.</div>';
+  var roles=[['primary','Primary'],['secondary','Secondary'],['accent','Accent'],['deep','Deep']];
+  var h='<div class="group"><h3>Colours from your logo</h3><p class="lead" style="margin:0">Choose a role for each colour. Choosing Primary rebuilds the supporting colours around it.</p>';
+  S.logoColors.forEach(function(c){h+='<div class="found"><span class="fsw" style="background:'+c+'"></span><div><b>'+c.toUpperCase()+'</b><div class="chips">'+roles.map(function(r){return '<button type="button" class="chip" data-act="useLogo" data-v="'+c+'" data-role="'+r[0]+'">Use as '+r[1]+'</button>';}).join('')+'</div></div></div>';});
+  return h+'</div>';
+}
+function stepLogo(){
+  var h='<h2>Logo rules</h2><p class="lead">This guide doesn’t contain your logo files. It tells people how to use them properly.</p>';
+  h+='<div class="group"><h3>Where are you with your logo?</h3><div class="cards">'+[['have','I have a logo'],['make','Create ideas for me here'],['working','It’s being designed elsewhere'],['none','I don’t have one yet']].map(function(x){return '<button type="button" class="card" data-act="logoStatus" data-v="'+x[0]+'" aria-pressed="'+(S.logo.status===x[0])+'"><span class="nm">'+x[1]+'</span></button>';}).join('')+'</div></div>';
+  if(S.logo.status==='none')return h+'<div class="help"><b>No problem</b>Your guide will use a simple text logo for now. Come back and add the real one when you have it.</div>'+interimGroup();
+  h+=(S.logo.status==='make'?logoDesigner():logoUpload());
+  h+='<div class="group"><h3>Which versions exist?</h3><div class="chips">'+LOGO_VARIANTS.map(function(v){return chip('logoVar',v,v,S.logo.variants.indexOf(v)>-1);}).join('')+'</div><div class="help"><b>Tip</b>You need at least a version for light backgrounds and one for dark. Otherwise someone will eventually put a dark logo on a dark page.</div></div>';
+  h+='<div class="group"><h3>File formats you supply</h3><div class="chips">'+LOGO_FORMATS.map(function(v){return chip('logoFmt',v,v,S.logo.formats.indexOf(v)>-1);}).join('')+'</div></div>';
+  h+='<div class="group"><h3>Space and size</h3>'+selectField('Clear space around the logo equals','logo.clear',CLEAR)+'<div class="row">'+field('Minimum width on screen (px)','logo.minDigital',{type:'number'})+field('Minimum width in print (mm)','logo.minPrint',{type:'number'})+'</div></div>';
+  h+='<div class="group"><h3>Never allow</h3><div class="chips">'+LOGO_DONTS.map(function(x){return chip('logoDont',x[0],x[1],S.logo.donts.indexOf(x[0])>-1);}).join('')+'</div></div>';
+  h+=interimGroup();
+  return h;
+}
+var DOC_TYPES=['Letters','Emails','Proposals','Quotes','Invoices','Reports','Presentations','Social posts','Web copy','Policies and handbooks'];
+function stepDocs(){
+  var h='<h2>Documents</h2><p class="lead">How your letters, reports and proposals should look. This is what lets Claude restyle an existing document so it matches your brand.</p>';
+  h+='<div class="group"><h3>What will you use it for?</h3><div class="row" style="margin-bottom:8px"><button type="button" class="btn" data-act="docAll">'+(S.docs.types.length===DOC_TYPES.length?'Clear all':'Select all')+'</button></div><div class="chips" role="group" aria-label="Document types">'+DOC_TYPES.map(function(x){return chip('docType',x,x,S.docs.types.indexOf(x)>-1);}).join('')+'</div></div>';
+  h+='<div class="group"><h3>Page</h3><div class="row">'+selectField('Page size','docs.page',[['A4','A4'],['Letter','US Letter']])+selectField('Margins','docs.margins',[['narrow','Narrow (15mm)'],['standard','Standard (20mm)'],['wide','Wide (25mm)']])+'</div></div>';
+  h+='<div class="group"><h3>Logo placement</h3><div class="help"><b>Why this matters</b>These rules apply to whichever logo you use, so you won\u2019t need to change them when the final artwork arrives.</div><div class="row">'+selectField('Position','docs.logoPos',[['left','Top left'],['center','Top centre'],['right','Top right']])+selectField('Show on','docs.logoPages',[['first','First page only'],['all','Every page']])+field('Width (mm)','docs.logoWidth',{type:'number'})+'</div></div>';
+  h+='<div class="group"><h3>Headings and tables</h3><div class="row">'+selectField('Number the headings?','docs.numbering',[['none','No'],['yes','Yes (1, 1.1)']])+selectField('Table style','docs.tables',[['banded','Coloured header, banded rows'],['plain','Plain and minimal']])+'</div></div>';
+  h+='<div class="group"><h3>Footer, dates and wording</h3>'+field('Footer text (optional)','docs.footer',{ph:'Leave blank to use your business name and website'})+'<div class="row">'+selectField('Page numbers','docs.pageNumbers',[['yes','Show'],['no','Hide']])+selectField('Date style','docs.dateFmt',[['long','14 November 2026'],['us','November 14, 2026'],['short','14/11/2026'],['iso','2026-11-14']])+selectField('Refer to us as','docs.refer',[['we','\u201cWe\u201d'],['name','The business name']])+'</div>'+field('Sign-off for letters and emails (optional)','docs.signoff',{area:true,ph:'e.g. Kind regards, Sam Hartley, Hartley Garden Services'})+'</div>';
+  return h;
+}
+function stepRules(){
+  var rl=rules();
+  return '<h2>Rules</h2><p class="lead">Most of your do’s and don’ts are written for you from your earlier answers. Add anything specific to your business.</p>'+
+  '<div class="group"><h3>Already included</h3><div class="help"><b>Do</b><ul class="rules">'+rl.dos.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div><div class="help"><b>Don’t</b><ul class="rules">'+rl.donts.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div></div>'+
+  '<div class="group">'+field('Your own “do” rules','customDos',{area:true,ph:'One per line. e.g. Always include a phone number on printed material.'})+field('Your own “don’t” rules','customDonts',{area:true,ph:'One per line. e.g. Never use stock photos of people shaking hands.'})+'</div>';
+}
+function stepExport(){
+  var items=[[!!S.name.trim(),'Business name'],[!!S.strap.trim(),'Primary strapline'],[S.traits.length>0,'Personality words'],[ratio(S.colors.deep,'#ffffff')>=4.5,'Deep colour readable on white'],[!!(S.logoImg||S.logo.status==='have'),'Logo (final or draft)'],[!!S.contact.trim(),'Contact for brand questions']];
+  var h='<h2>Your brand pack</h2><p class="lead">Check the preview, then save your files. You can come back and change any answer.</p><div class="group"><h3>Checklist</h3><ul class="checklist">'+items.map(function(i){return '<li><span class="t '+(i[0]?'ok':'no')+'">'+(i[0]?'Done':'To do')+'</span><span>'+i[1]+'</span></li>';}).join('')+'</ul></div>';
+  h+='<div class="group"><h3>Your files</h3>';
+  h+='<div class="help"><b>1. Brand guide, for people</b>Opens in any web browser: double-click it to read it. For a PDF, open it and click the Save as PDF button at the top. In the print window, change Destination (or Printer) to Save as PDF, then Save.</div><div class="row"><button type="button" class="btn primary" data-act="dlHtml" id="dlHtml" hidden>Download brand guide</button></div>';
+  h+='<div class="help"><b>2. Brief for Claude</b>A plain text file that opens in Notepad or TextEdit. It tells Claude exactly how to write and format your documents.</div><div class="row"><button type="button" class="btn primary" data-act="dlBrief" id="dlBrief" hidden>Download brief for Claude</button><button type="button" class="btn" data-act="showMd">Show text to copy</button></div>';
+  if(S.logoImg)h+='<div class="help"><b>3. Logo file</b>'+(S.logoImg.concept?'This is your draft concept. ':'')+'Keep it in the same folder as the brief so Claude can use it.</div><div class="row"><button type="button" class="btn" data-act="dlLogo" id="dlLogo" hidden>Download logo</button></div>';
+  h+='<div class="status" id="exStatus"></div>';
+  if(S.mdShown)h+='<textarea class="mdbox" id="mdBox" readonly aria-label="Brief for Claude as plain text">'+esc(brief())+'</textarea><button type="button" class="btn" data-act="copyMd">Copy text</button>';
+  h+='</div><div class="group"><h3>Using it with Claude</h3><div class="help"><b>Best: set up a Claude Project</b>1. Create a Project in Claude.<br>2. Add the brief (and your logo) to the Project files.<br>3. In any chat in that Project, attach a document and say: Rewrite this to follow our brand guide.<br>Every chat in the Project then follows your guide.</div><div class="help"><b>Quick: one chat</b>Attach the brief and your document to a chat and say: Rewrite this document to follow the brand guide.</div></div>';
+  h+='<div class="group"><button type="button" class="btn" data-act="reset">Start again</button></div>';
+  return h;
+}
+
+/* ---------- render ---------- */
+function renderSteps(){
+  $('#steps').innerHTML=STEPS.map(function(n,i){return '<button type="button" class="step" data-act="go" data-v="'+i+'"'+(i===S.step?' aria-current="step"':'')+'><b>'+(i+1)+'</b>'+n+'</button>';}).join('');
+}
+function renderForm(){
+  var h=STEP_VIEW[S.step]();
+  h+='<div class="nav"><button type="button" class="btn" data-act="back"'+(S.step===0?' disabled':'')+'>Back</button>'+(S.step<STEPS.length-1?'<button type="button" class="btn primary" data-act="next">Next: '+STEPS[S.step+1]+'</button>':'<span></span>')+'</div>';
+  $('#form').innerHTML=h;
+  postForm();renderSteps();
+}
+function postForm(){
+  SLIDERS.forEach(function(s){var el=document.getElementById(fid('sliders.'+s.k));if(el)el.value=S.sliders[s.k];});
+  updateLive();
+  initDownloads();
+  renderLab();
+}
+function updateLive(){
+  var st=$('#stmt');if(st){var s=statement();st.innerHTML=s?'<b>Your positioning statement</b>'+esc(s):'<b>Your positioning statement</b>Fill in the first two questions to see it here.';}
+  var th=$('#traitHelp');if(th){th.innerHTML=S.traits.length?S.traits.map(function(t){var p=PERS.filter(function(x){return x[0]===t;})[0];return '<b style="display:inline">'+esc(t)+'</b>, not '+esc(p[1]);}).join(' · '):'Not sure? Think of three words a happy customer would use to describe you.';}
+  var cl=$('#contrastLive');if(cl)cl.innerHTML=contrastLive();
+  SLIDERS.forEach(function(s){var e=document.getElementById('sv-'+s.k);if(e)e.textContent=S.sliders[s.k]+' / 5';});
+  var is=$('#interimSample');
+  if(is){
+    var ff=fonts(),ic=interimColour(),rr=ratio(ic,'#ffffff');
+    is.innerHTML='<span style="font-family:\''+ff.h+'\','+(ff.hs||'Arial')+','+ff.hg+';font-weight:700;font-size:1.6rem;color:'+ic+'">'+esc(interimText())+'</span>';
+    var nt=$('#interimNote');if(nt)nt.textContent=rr<4.5?'This colour is quite light on white ('+rr.toFixed(1)+':1). Deep is a safer choice.':'Readable on white ('+rr.toFixed(1)+':1).';
+  }
+}
+var raf=0;
+function renderDoc(){
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(function(){ensureFonts();$('#doc').innerHTML=docHTML();fillLogos();});
+}
+function refresh(){renderDoc();persist(true);}
+
+/* ---------- downloads ---------- */
+var dl=null,dlTried=false;
+function initDownloads(){
+  function show(){if(!dl)return;['dlHtml','dlBrief','dlLogo'].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=false;});}
+  if(dl){show();return;}
+  if(dlTried)return;dlTried=true;
+  if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(d){dl=d;show();renderLab();}).catch(function(){});}
+}
+function say(t){var e=document.getElementById('exStatus');if(e)e.textContent=t;}
+function save(filename,data){
+  if(!dl){say('Saving files is not available here. Use "Show text to copy" instead.');return;}
+  dl.save({filename:filename,data:data}).then(function(){say('Downloaded. Check your Downloads folder.');}).catch(function(e){say(e&&e.code==='declined'?'Save cancelled.':'Could not save the file. Use "Show text to copy" instead.');});
+}
+function slug(){return (S.name.trim()||'brand').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'brand';}
+
+/* ---------- logo upload ---------- */
+function extractFromData(data,n){
+  var map={},total=0;
+  for(var i=0;i<n;i+=4){
+    if(data[i+3]<200)continue;
+    var r=data[i],g=data[i+1],b=data[i+2];
+    if(Math.min(r,g,b)>238)continue;
+    total++;
+    var key=((r>>4)<<8)|((g>>4)<<4)|(b>>4);
+    var o=map[key]||(map[key]={n:0,r:0,g:0,b:0});o.n++;o.r+=r;o.g+=g;o.b+=b;
+  }
+  var list=Object.keys(map).map(function(k){
+    var o=map[k],r=o.r/o.n,g=o.g/o.n,b=o.b/o.n,mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0;
+    return {n:o.n,r:r,g:g,b:b,w:o.n*(sat<0.12?0.4:1+sat*1.5)};
+  }).filter(function(c){return c.n>=total*0.008;}).sort(function(x,y){return y.w-x.w;});
+  var out=[];
+  list.forEach(function(c){
+    if(out.length>=5)return;
+    var far=out.every(function(p){var dr=p.r-c.r,dg=p.g-c.g,db=p.b-c.b;return Math.sqrt(dr*dr+dg*dg+db*db)>70;});
+    if(far)out.push(c);
+  });
+  return out.map(function(c){return toHex(c.r,c.g,c.b);});
+}
+function handleLogo(file){
+  function msg(t){var e=document.getElementById('logoMsg');if(e)e.textContent=t;}
+  if(!file)return;
+  var isSvg=file.type==='image/svg+xml'||/\.svg$/i.test(file.name);
+  if(!isSvg&&!/^image\/(png|jpeg|webp)$/.test(file.type)){msg('Please choose a PNG, JPG, SVG or WebP file.');return;}
+  if(file.size>8*1024*1024){msg('That file is over 8 MB. Please use a smaller export.');return;}
+  msg('Reading logo…');
+  var fr=new FileReader();
+  fr.onerror=function(){msg('Could not read that file.');};
+  fr.onload=function(){
+    var src;
+    if(isSvg){
+      var txt=String(fr.result);
+      if(txt.length>150000){msg('That SVG is large (over 150 KB). Export a PNG of your logo instead.');return;}
+      src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);
+    }else src=String(fr.result);
+    var img=new Image();
+    img.onerror=function(){msg('That image could not be opened. Try a PNG export.');};
+    img.onload=function(){
+      var w=img.naturalWidth||300,h=img.naturalHeight||100,out=src,cv;
+      if(!isSvg){
+        var sizes=[480,320,200];
+        for(var i=0;i<sizes.length;i++){
+          var sc=Math.min(1,sizes[i]/Math.max(w,h));
+          cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w*sc));cv.height=Math.max(1,Math.round(h*sc));
+          cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+          out=cv.toDataURL('image/png');
+          if(out.length<=200000)break;
+        }
+        if(out.length>300000){msg('That logo is too detailed to store. Try a simpler or smaller export.');return;}
+      }else{
+        var s2=300/Math.max(w,h);
+        cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w*s2));cv.height=Math.max(1,Math.round(h*s2));
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      }
+      var cols=[];
+      try{
+        var k=Math.min(1,100/Math.max(cv.width,cv.height)),sm=document.createElement('canvas');
+        sm.width=Math.max(1,Math.round(cv.width*k));sm.height=Math.max(1,Math.round(cv.height*k));
+        var sx=sm.getContext('2d');sx.drawImage(cv,0,0,sm.width,sm.height);
+        var d=sx.getImageData(0,0,sm.width,sm.height);cols=extractFromData(d.data,d.data.length);
+      }catch(e){}
+      S.logoImg={src:out,w:w,h:h,name:file.name};S.logoColors=cols;
+      renderForm();refresh();
+      msg(cols.length?'Logo added. Found '+cols.length+' colour'+(cols.length===1?'':'s')+' you can use in the Colour step.':'Logo added. We couldn’t read colours from it, but you can still enter them by hand.');
+    };
+    img.src=src;
+  };
+  if(isSvg)fr.readAsText(file);else fr.readAsDataURL(file);
+}
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='logoFile')handleLogo(e.target.files&&e.target.files[0]);});
+
+/* ---------- logo designer ---------- */
+var LOGO_STYLES=['Modern','Friendly','Classic','Playful','Minimal','Bold','Premium','Techy','Natural'];
+var LOGO_KINDS=[['mix','Surprise me','A mix of picture, initials and name-only ideas'],['symbol','Picture and name','A small symbol next to your name'],['monogram','Initials','Your initials in a shape'],['wordmark','Name only','Your name, set beautifully']];
+var lab={concepts:[],busy:false,bg:'white',msg:'',ctl:null,refine:'',prev:null,round:0};
+var smpP=null,smpGone=true;
+function getSample(){
+  if(!smpP)smpP=(window.claude&&window.claude.use)?window.claude.use('sample').then(function(x){if(!x)smpGone=true;return x;}).catch(function(){smpGone=true;return null;}):Promise.resolve(null);
+  return smpP;
+}
+function palHex(){var c=S.colors;return [c.primary,c.secondary,c.accent,c.deep,c.dark,c.light].map(function(x){return x.toLowerCase();});}
+function initials(){
+  var w=S.name.trim().split(/\s+/).filter(Boolean);
+  if(!w.length)return 'B';
+  var l=function(x){return Array.from(x)[0].toUpperCase();};
+  return w.length>1?l(w[0])+l(w[1]):l(w[0]);
+}
+var SVG_OK={g:1,path:1,circle:1,ellipse:1,rect:1,line:1,polyline:1,polygon:1};
+var ATTR_OK=['d','cx','cy','r','rx','ry','x','y','width','height','points','x1','y1','x2','y2','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','fill-rule','clip-rule','opacity','fill-opacity','stroke-opacity','transform'];
+function cleanSvg(str,fallback){
+  if(!str||str.length>12000)return null;
+  var doc;try{doc=new DOMParser().parseFromString(str,'image/svg+xml');}catch(e){return null;}
+  var root=doc.documentElement;
+  if(!root||root.nodeName.toLowerCase()!=='svg'||doc.getElementsByTagName('parsererror').length)return null;
+  var count=0;
+  (function walk(el){
+    Array.prototype.slice.call(el.children).forEach(function(k){
+      var tag=k.nodeName.toLowerCase();
+      if(!SVG_OK[tag]){el.removeChild(k);return;}
+      count++;
+      var hadPaint=k.hasAttribute('fill')||k.hasAttribute('stroke');
+      Array.prototype.slice.call(k.attributes).forEach(function(a){
+        var n=a.name.toLowerCase(),v=a.value;
+        if(ATTR_OK.indexOf(n)<0||/url\(|javascript|data:|<|&/i.test(v)){k.removeAttribute(a.name);return;}
+        if(n==='fill'||n==='stroke'){var t=v.trim().toLowerCase();if(t!=='none'&&!/^#[0-9a-f]{6}$/.test(t))k.setAttribute(n,fallback);}
+      });
+      if(!k.hasAttribute('fill')&&!k.hasAttribute('stroke')&&tag!=='g')k.setAttribute('fill',fallback);
+      walk(k);
+    });
+  })(root);
+  if(count<1||count>60)return null;
+  var vb=root.getAttribute('viewBox');if(!vb||!/^[\d.\s-]+$/.test(vb))vb='0 0 100 100';
+  var inner=Array.prototype.slice.call(root.childNodes).map(function(n){return new XMLSerializer().serializeToString(n);}).join('').replace(/ xmlns="[^"]*"/g,'');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" width="400" height="400">'+inner+'</svg>';
+}
+function normConcept(o,i){
+  if(!o||typeof o!=='object')return null;
+  var c=S.colors,pal=palHex();
+  function col(v,fb){var h=normHex(v);return h&&(pal.indexOf(h)>-1||h==='#ffffff')?h:fb;}
+  var kind=['symbol','monogram','wordmark'].indexOf(o.kind)>-1?o.kind:'wordmark';
+  var letters=String(o.letters||'').replace(/[^A-Za-z0-9À-ɏ]/g,'').slice(0,2).toUpperCase()||initials();
+  var r={kind:kind,title:String(o.title||('Concept '+(i+1))).slice(0,40),idea:String(o.idea||'').slice(0,240),
+    layout:o.layout==='stacked'?'stacked':'horizontal',
+    shape:['circle','square','rounded'].indexOf(o.shape)>-1?o.shape:'circle',letters:letters,
+    accent:['underline','dot','none'].indexOf(o.accent)>-1?o.accent:'none',
+    caseMode:['upper','lower','title'].indexOf(o.case)>-1?o.case:'title',
+    weight:o.weight==='regular'?'regular':'bold',spacing:Math.max(0,Math.min(0.2,Number(o.spacing)||0)),
+    font:o.font==='body'?'body':'heading',
+    iconColor:col(o.iconColor,c.primary.toLowerCase()),textColor:col(o.textColor,c.deep.toLowerCase()),accentColor:col(o.accentColor,c.accent.toLowerCase()),
+    svg:null,png:null,err:false};
+  if(ratio(r.textColor,'#ffffff')<3)r.textColor=c.deep.toLowerCase();
+  if(kind==='symbol'){r.svg=cleanSvg(String(o.svg||''),c.primary.toLowerCase());if(!r.svg){r.kind='monogram';}}
+  return r;
+}
+function normaliseConcepts(list){
+  var arr=Array.isArray(list)?list:(list&&Array.isArray(list.concepts)?list.concepts:[]);
+  return arr.slice(0,4).map(normConcept).filter(Boolean);
+}
+function templateConcepts(){
+  var c=S.colors;
+  return normaliseConcepts([
+    {kind:'monogram',title:'Initials in a circle',idea:'Your initials in a solid circle beside your name. Compact and easy to use as a profile picture.',layout:'horizontal',shape:'circle',case:'upper',weight:'bold',spacing:0.06,iconColor:c.primary,textColor:c.deep},
+    {kind:'monogram',title:'Stacked badge',idea:'A rounded badge above your name. Works well on signs, stickers and social media.',layout:'stacked',shape:'rounded',case:'upper',weight:'bold',spacing:0.1,iconColor:c.deep,textColor:c.deep},
+    {kind:'wordmark',title:'Name with underline',idea:'Just your name with a short accent line. Clean and confident.',accent:'underline',case:'title',weight:'bold',spacing:0,textColor:c.deep,accentColor:c.accent},
+    {kind:'wordmark',title:'Friendly lower case',idea:'Your name in lower case with a full stop in your accent colour. Relaxed and approachable.',accent:'dot',case:'lower',weight:'bold',spacing:0,textColor:c.primary,accentColor:c.accent}
+  ]);
+}
+function buildPrompt(o){
+  o=o||{};
+  var c=S.colors,f=fonts(),kind=S.logoKind;
+  var mix;
+  if(o.mode==='more'&&o.focus)mix='All four concepts must be kind "'+o.focus.kind+'".';
+  else mix=kind==='mix'?'Concept 1 and 2: kind "symbol" (a custom picture mark, each a different idea). Concept 3: kind "monogram". Concept 4: kind "wordmark".':'All four concepts must be kind "'+kind+'", each with a clearly different approach.';
+  var L=[
+    'You are an experienced brand designer. Design 4 distinct logo concepts for a small business.',
+    '',
+    'Business name: '+(S.name.trim()||'(not given)'),
+    'What the business does: '+(S.line.trim()||S.doWhat.trim()||'(not given)'),
+    'Who it helps: '+(S.who.trim()||'(not given)'),
+    'Personality words: '+(S.traits.join(', ')||'(not given)'),
+    'Instructions from the owner: '+(S.logoBrief.trim()||'(none)'),
+    'Styles wanted: '+(S.logoStyle.join(', ')||'(open)'),
+    '',
+    'Brand colours. Use ONLY these hex values, exactly as written: primary '+c.primary+', secondary '+c.secondary+', accent '+c.accent+', deep '+c.deep+', dark '+c.dark+', light '+c.light+', or #ffffff.',
+    'The business name is typeset for you in the heading font ('+f.h+'). Do NOT draw letters or text inside any SVG.'
+  ];
+  if(o.last&&o.last.length){L.push('','Previous round (the owner has already seen these):');o.last.forEach(function(x){L.push('- '+x.title+' ('+x.kind+'): '+x.idea);});}
+  if(o.refine)L.push('','Additional instructions from the owner after seeing the previous round. Follow these closely: '+o.refine);
+  if(o.mode==='again')L.push('','Create 4 completely NEW concepts that are clearly different from the previous round.');
+  if(o.mode==='redo')L.push('','Create 4 new concepts that apply the changes above. You may keep and refine ideas the owner did not criticise.');
+  if(o.mode==='more'&&o.focus){
+    var fc=o.focus;
+    L.push('','Create 4 variations of this one concept. Keep its core idea but vary the shape, layout, colour use and weight: "'+fc.title+'" ('+fc.kind+'): '+fc.idea+'. Layout '+fc.layout+', icon colour '+fc.iconColor+', text colour '+fc.textColor+', case '+fc.caseMode+', weight '+fc.weight+(fc.kind==='symbol'&&fc.svg?'. Its SVG: '+fc.svg:'')+'.');
+  }
+  L=L.concat([
+    '',
+    mix,
+    '',
+    'Rules for a "symbol" SVG: viewBox="0 0 100 100"; 2 to 8 simple shapes using path, circle, ellipse, rect, polygon, polyline, line or g; solid fills (or strokes) with the brand hex values only; no text, gradients, filters, images, clip paths or masks; keep everything inside the 6 to 94 margin; bold geometry that stays recognisable at 32px; avoid generic clip-art and avoid anything that looks like another famous logo.',
+    'Make each concept feel genuinely different from the others and fit the instructions above.',
+    '',
+    'Reply with ONLY a JSON array of exactly 4 objects. Fields:',
+    '{"kind":"symbol"|"monogram"|"wordmark","title":"2-4 word name","idea":"one plain-English sentence on the idea","layout":"horizontal"|"stacked","svg":"<svg ...>" (symbol only),"shape":"circle"|"square"|"rounded" and "letters":"1-2 characters" (monogram only),"accent":"underline"|"dot"|"none" (wordmark only),"case":"upper"|"title"|"lower","weight":"bold"|"regular","spacing":number from 0 to 0.15 (letter spacing in em),"iconColor":"#hex","textColor":"#hex","accentColor":"#hex"}'
+  ]);
+  return L.join('\n');
+}
+
+var scratch=null;
+function spacedWidth(ctx,text,sp){return sp?Array.from(text).reduce(function(w,ch){return w+ctx.measureText(ch).width+sp;},-sp):ctx.measureText(text).width;}
+function drawSpaced(ctx,text,x,y,sp){
+  if(!sp){ctx.fillText(text,x,y);return;}
+  var cx=x;Array.from(text).forEach(function(ch){ctx.fillText(ch,cx,y);cx+=ctx.measureText(ch).width+sp;});
+}
+function loadImg(src){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res(i);};i.onerror=function(){rej(new Error('image'));};i.src=src;});}
+function pathRounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+async function composeLogo(r){
+  var f=fonts(),fam=r.font==='body'?f.b:f.h,gen=r.font==='body'?f.bgn:f.hg,wt=r.weight==='regular'?400:700;
+  var nm=S.name.trim()||'Your Brand';
+  var txt=r.caseMode==='upper'?nm.toUpperCase():r.caseMode==='lower'?nm.toLowerCase():nm;
+  var stack=function(family,g){return '"'+family+'", '+(f.hs&&f.hs!==family?f.hs+', ':'')+g;};
+  try{if(document.fonts&&document.fonts.load){await Promise.all([document.fonts.load(wt+' 100px "'+fam+'"',txt),document.fonts.load('700 100px "'+f.h+'"',r.letters)]);}}catch(e){}
+  if(!scratch)scratch=document.createElement('canvas').getContext('2d');
+  var hasIcon=r.kind!=='wordmark',stacked=r.layout==='stacked',P=60;
+  var iconSize=stacked?250:230,fs=hasIcon?(stacked?118:124):210,sp=r.spacing*fs;
+  var font=wt+' '+fs+'px '+stack(fam,gen);
+  scratch.font=font;var tw=spacedWidth(scratch,txt,sp);
+  var gap=stacked?44:56,W,H,ix=0,iy=0,tx,ty;
+  if(!hasIcon){W=P*2+tw+(r.accent==='dot'?fs*0.3:0);H=P*2+fs+(r.accent==='underline'?fs*0.36:0);tx=P;ty=P+fs*0.78;}
+  else if(stacked){W=P*2+Math.max(iconSize,tw);H=P*2+iconSize+gap+fs;ix=(W-iconSize)/2;iy=P;tx=(W-tw)/2;ty=P+iconSize+gap+fs*0.78;}
+  else{H=P*2+Math.max(iconSize,fs);W=P*2+iconSize+gap+tw;ix=P;iy=(H-iconSize)/2;tx=P+iconSize+gap;ty=H/2+fs*0.35;}
+  var cv=document.createElement('canvas');cv.width=Math.ceil(W);cv.height=Math.ceil(H);
+  var ctx=cv.getContext('2d');
+  ctx.textBaseline='alphabetic';ctx.textAlign='left';
+  if(hasIcon){
+    if(r.kind==='symbol'){
+      var img=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(r.svg));
+      ctx.drawImage(img,ix,iy,iconSize,iconSize);
+    }else{
+      ctx.fillStyle=r.iconColor;
+      if(r.shape==='circle'){ctx.beginPath();ctx.arc(ix+iconSize/2,iy+iconSize/2,iconSize/2,0,Math.PI*2);ctx.fill();}
+      else if(r.shape==='square')ctx.fillRect(ix,iy,iconSize,iconSize);
+      else{pathRounded(ctx,ix,iy,iconSize,iconSize,iconSize*0.22);ctx.fill();}
+      var lsz=iconSize*(r.letters.length>1?0.42:0.56);
+      ctx.font='700 '+lsz+'px '+stack(f.h,f.hg);
+      ctx.fillStyle=ratio(r.iconColor,'#ffffff')>=ratio(r.iconColor,S.colors.dark)?'#ffffff':S.colors.dark;
+      ctx.textAlign='center';ctx.fillText(r.letters,ix+iconSize/2,iy+iconSize/2+lsz*0.35);ctx.textAlign='left';
+    }
+  }
+  ctx.font=font;ctx.fillStyle=r.textColor;drawSpaced(ctx,txt,tx,ty,sp);
+  if(r.kind==='wordmark'&&r.accent==='underline'){ctx.fillStyle=r.accentColor;ctx.fillRect(tx,ty+fs*0.3,tw*0.38,fs*0.07);}
+  if(r.kind==='wordmark'&&r.accent==='dot'){ctx.fillStyle=r.accentColor;ctx.beginPath();ctx.arc(tx+tw+fs*0.12,ty-fs*0.07,fs*0.075,0,Math.PI*2);ctx.fill();}
+  var out=cv.toDataURL('image/png'),w=cv.width,h=cv.height;
+  var maxes=[1400,1000,700];
+  for(var i=0;i<maxes.length;i++){
+    var k=Math.min(1,maxes[i]/Math.max(w,h));
+    if(k<1||i>0){var c2=document.createElement('canvas');c2.width=Math.round(w*k);c2.height=Math.round(h*k);c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height);out=c2.toDataURL('image/png');w=c2.width;h=c2.height;}
+    if(out.length<=200000)break;
+  }
+  return {src:out,w:w,h:h};
+}
+async function composeAll(){
+  ensureFonts();
+  await Promise.all(lab.concepts.map(function(c){return composeLogo(c).then(function(p){c.png=p;}).catch(function(){c.err=true;});}));
+  lab.concepts=lab.concepts.filter(function(c){return c.png;});
+}
+async function showTemplates(quiet){
+  if(lab.busy)return;
+  lab.busy=true;lab.msg='Preparing options…';lab.concepts=[];renderLab();
+  try{lab.concepts=templateConcepts();await composeAll();lab.msg=quiet?lab.msg:'Template-based options, using your name, colours and fonts.';}
+  catch(e){lab.msg='Could not create the options. Please try again.';}
+  lab.busy=false;renderLab();
+}
+async function generateLogos(mode,idx){
+  if(lab.busy)return;
+  mode=mode||'new';
+  var refine=(lab.refine||'').trim();
+  if(mode==='redo'&&!refine){lab.msg='Type what you’d like changed first, then press Redo.';renderLab();return;}
+  var old=lab.concepts,focus=(mode==='more'&&old[idx])?old[idx]:null;
+  if(mode==='more'&&!focus)return;
+  lab.busy=true;
+  lab.msg=mode==='more'?'Exploring variations of “'+focus.title+'”. This can take up to a minute.':mode==='redo'?'Redoing the ideas with your changes. This can take up to a minute.':'Designing your logos. This can take up to a minute.';
+  renderLab();
+  var ctl=new AbortController();lab.ctl=ctl;
+  try{
+    var smp=await getSample();
+    if(!smp){lab.busy=false;lab.ctl=null;await showTemplates(false);lab.msg='Template-based options, using your name, colours and fonts.';renderLab();return;}
+    var list=await smp.json(buildPrompt({mode:mode,last:old,refine:refine,focus:focus}),{signal:ctl.signal,cache:false});
+    var cons=normaliseConcepts(list);
+    if(!cons.length)throw {code:'invalid_json'};
+    lab.concepts=cons;lab.msg='Drawing the concepts…';renderLab();
+    await composeAll();
+    if(lab.concepts.length){if(old.length)lab.prev=old;lab.round++;lab.msg='';if(mode==='redo')lab.refine='';}
+    else{lab.concepts=old;lab.msg='The designs could not be drawn. Your previous ideas are still here. Please try again.';}
+  }catch(e){
+    var code=e&&e.code;
+    lab.concepts=old;
+    lab.msg=code==='cancelled'?'Stopped. Your previous ideas are still here.':code==='rate_limited'?'Too many requests right now. Please wait a minute and try again.':(code==='not_granted'||code==='sampling_disabled')?'Claude isn’t available for this page, so try the template-based options.':'That didn’t work this time. Your previous ideas are still here. Try again, or use the template-based options.';
+  }
+  lab.busy=false;lab.ctl=null;renderLab();
+}
+function renderLab(){
+  var el=document.getElementById('logoRes');if(!el)return;
+  var h='';
+  if(lab.busy)h+='<div class="help" role="status">'+esc(lab.msg)+'</div>'+(lab.ctl?'<button type="button" class="btn" data-act="logoStop">Stop</button>':'');
+  else{
+    if(lab.msg)h+='<div class="status" role="status">'+esc(lab.msg)+'</div>';
+    if(lab.concepts.length){
+      var bgs={white:'#ffffff',light:S.colors.light,primary:S.colors.primary,dark:S.colors.dark};
+      h+='<div class="help"><b>These are concepts, not finished logos.</b>Use them to find a direction. Before using one widely, have a designer refine it, check it doesn\u2019t look too much like another business, and ask for proper vector files (SVG or PDF).</div>';
+      h+='<div class="chips" role="group" aria-label="Preview background">'+[['white','White'],['light','Light'],['primary','Primary'],['dark','Dark']].map(function(b){return chip('logoBg',b[0],b[1],lab.bg===b[0]);}).join('')+'</div><div class="lcards">';
+      lab.concepts.forEach(function(c,i){
+        h+='<div class="lcard"><div class="ltile" style="background:'+bgs[lab.bg]+'"><img src="'+esc(c.png.src)+'" alt="Logo concept: '+esc(c.title)+'"></div><b>'+esc(c.title)+'</b><p>'+esc(c.idea)+'</p><div class="row"><button type="button" class="btn primary" data-act="logoUse" data-v="'+i+'">Use this concept</button><button type="button" class="btn" data-act="logoMore" data-v="'+i+'">More like this</button>'+(dl?'<button type="button" class="btn" data-act="logoSave" data-v="'+i+'">Download PNG</button>':'')+'</div></div>';
+      });
+      h+='</div>';
+      h+='<div class="group" style="margin-top:14px"><div class="f"><label for="logoRefine">Want something different? Add more instructions</label><textarea id="logoRefine" placeholder="e.g. Make the leaf bigger. Try a darker colour. No initials. More playful.">'+esc(lab.refine||'')+'</textarea><small>Describe what to change, then redo. Round '+lab.round+(lab.prev?', and the previous round is kept.':'.')+'</small></div><div class="row"><button type="button" class="btn primary" data-act="logoRedo">Redo with my changes</button><button type="button" class="btn" data-act="logoAgain">Try again with fresh ideas</button>'+(lab.prev?'<button type="button" class="btn" data-act="logoPrevRound">Go back to previous round</button>':'')+'</div></div>';
+    }
+    h+='<div class="row" style="margin-top:10px"><button type="button" class="btn" data-act="logoTpl">Show template-based options instead</button></div>';
+  }
+  el.innerHTML=h;
+  var gb=document.getElementById('logoGenBtn');if(gb){gb.disabled=lab.busy;gb.textContent=lab.concepts.length?'Design four new ideas':'Design my logo';}
+}
+function useConcept(i){
+  var c=lab.concepts[i];if(!c||!c.png)return;
+  S.logoImg={src:c.png.src,w:c.png.w,h:c.png.h,name:c.title+' (draft concept)',concept:true};S.logoColors=[];
+  lab.msg='Added to your guide as a draft concept. Check the preview, then pick another idea if you want to compare.';
+  renderForm();
+}
+function dataUrlToBlob(u){var p=u.split(','),m=/data:([^;]+)/.exec(p[0])[1],bin=atob(p[1]),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m});}
+function saveConcept(i){
+  var c=lab.concepts[i];if(!c||!c.png)return;
+  if(!dl){lab.msg='Downloads are not available here. Use this logo, then download the guide.';renderLab();return;}
+  dl.save({filename:slug()+'-logo-concept.png',data:dataUrlToBlob(c.png.src)}).then(function(){lab.msg='Downloaded. Check your Downloads folder.';renderLab();}).catch(function(e){lab.msg=e&&e.code==='declined'?'Save cancelled.':'Could not save the file.';renderLab();});
+}
+function logoPrev(){return '<div class="logoprev"><img src="'+esc(S.logoImg.src)+'" alt="Your logo in the guide"><div><b>'+(S.logoImg.concept?'Draft concept':'Current logo')+'</b><br>'+esc(S.logoImg.name)+'</div><div style="display:grid;gap:6px">'+(S.logoImg.concept?'<button type="button" class="btn" data-act="logoFinal">This is my final logo</button>':'')+'<button type="button" class="btn" data-act="logoRemove">Remove</button></div></div>';}
+function interimGroup(){
+  return '<div class="group"><h3>Interim text logo</h3><div class="help"><b>A safe stand-in</b>Until you have final artwork, documents use your business name set in your heading font. Claude can reproduce this anywhere, so your documents stay consistent.</div><div class="row">'+selectField('Letters','interim.caseMode',[['title','Normal case'],['upper','CAPITALS'],['lower','lower case']])+selectField('Colour','interim.colorKey',[['deep','Deep'],['primary','Primary'],['accent','Accent']])+'</div><div class="ltile" id="interimSample" style="background:#fff;place-items:center start"></div><small id="interimNote"></small></div>';
+}
+function logoDesigner(){
+  var h='<div class="group"><h3>Design a logo</h3><div class="help"><b>These are concepts, not finished logos</b>Tell us about the look you want and we\u2019ll sketch four different ideas using your name, colours and heading font from the earlier steps. They\u2019re a starting point to help you find a direction. Pick one to see it in your guide, and ask for changes or fresh ideas as many times as you like.</div>';
+  if(S.logoImg)h+=logoPrev();
+  h+=field('Your instructions (optional)','logoBrief',{area:true,ph:'e.g. Friendly garden business. Something with a leaf or a sprout. Clean and simple, nothing fussy.',hint:'Not sure what to write? Say what you do, how you want customers to feel, and anything you dislike.'});
+  h+='<div class="f"><span class="lab">Style (pick up to three)</span><div class="chips" role="group" aria-label="Logo style">'+LOGO_STYLES.map(function(x){return chip('logoStyle',x,x,S.logoStyle.indexOf(x)>-1);}).join('')+'</div></div>';
+  h+='<div class="f"><span class="lab">What kind of logo?</span><div class="cards">'+LOGO_KINDS.map(function(k){return '<button type="button" class="card" data-act="logoKind" data-v="'+k[0]+'" aria-pressed="'+(S.logoKind===k[0])+'"><span class="nm">'+k[1]+'</span><span style="font-size:.85rem;color:var(--muted)">'+k[2]+'</span></button>';}).join('')+'</div></div>';
+  h+='<div class="row"><button type="button" class="btn primary" id="logoGenBtn" data-act="logoGen" style="flex:0 0 auto">Design my logo</button></div>';
+  h+='<div class="status">'+(smpGone?'Logo ideas here are built from templates using your name, colours and fonts. They\u2019re a starting point only.':'This uses a little of your Claude usage and asks your permission the first time.')+'</div><div id="logoRes"></div></div>';
+  return h;
+}
+
+/* ---------- events ---------- */
+function toggle(arr,v,max){var i=arr.indexOf(v);if(i>-1)arr.splice(i,1);else if(!max||arr.length<max)arr.push(v);}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;
+  var a=t.dataset.act,v=t.dataset.v;
+  switch(a){
+    case 'go':S.step=Number(v);renderForm();window.scrollTo(0,0);break;
+    case 'next':S.step=Math.min(STEPS.length-1,S.step+1);renderForm();window.scrollTo(0,0);break;
+    case 'back':S.step=Math.max(0,S.step-1);renderForm();window.scrollTo(0,0);break;
+    case 'saveNow':persist(true);if(remote.ok){clearTimeout(remote.timer);flush();}else setStatus('Saved in this browser at '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));return;
+    case 'view':document.body.dataset.view=v;window.scrollTo(0,0);break;
+    case 'trait':toggle(S.traits,v,4);renderForm();break;
+    case 'pair':S.sliders[t.dataset.k]=Number(v);renderForm();break;
+    case 'ban':var i=S.bannedOff.indexOf(v);if(i>-1)S.bannedOff.splice(i,1);else S.bannedOff.push(v);renderForm();break;
+    case 'banAdd':addBan();break;
+    case 'mood':var m=MOODS.filter(function(x){return x.id===v;})[0];S.mood=v;S.colors=genPalette(m.c);renderForm();break;
+    case 'own':var hx=normHex($('#ownHex').value);if(hx){S.mood='';S.colors=genPalette(hx);renderForm();}else{$('#ownHex').setAttribute('aria-invalid','true');$('#ownHex').focus();}break;
+    case 'regen':S.colors=genPalette(S.colors.primary);S.mood='';renderForm();break;
+    case 'font':S.font.id=v;renderForm();break;
+    case 'scale':S.scale=v;renderForm();break;
+    case 'logoStatus':S.logo.status=v;renderForm();break;
+    case 'logoVar':toggle(S.logo.variants,v);renderForm();break;
+    case 'logoFmt':toggle(S.logo.formats,v);renderForm();break;
+    case 'logoDont':toggle(S.logo.donts,v);renderForm();break;
+    case 'useLogo':
+      if(t.dataset.role==='primary'){S.colors=genPalette(v);}else{S.colors[t.dataset.role]=v;}
+      S.mood='';renderForm();break;
+    case 'logoRemove':S.logoImg=null;S.logoColors=[];renderForm();break;
+    case 'logoStyle':toggle(S.logoStyle,v,3);renderForm();break;
+    case 'logoKind':S.logoKind=v;renderForm();break;
+    case 'logoGen':generateLogos(lab.concepts.length?'again':'new');return;
+    case 'logoRedo':generateLogos('redo');return;
+    case 'logoAgain':generateLogos('again');return;
+    case 'logoMore':generateLogos('more',Number(v));return;
+    case 'logoPrevRound':if(lab.prev){var tmp=lab.concepts;lab.concepts=lab.prev;lab.prev=tmp;lab.msg='';renderLab();}return;
+    case 'logoStop':if(lab.ctl)lab.ctl.abort();return;
+    case 'logoTpl':showTemplates();return;
+    case 'logoBg':lab.bg=v;renderLab();return;
+    case 'logoUse':useConcept(Number(v));break;
+    case 'logoSave':saveConcept(Number(v));return;
+    case 'dlHtml':save(slug()+'-brand-guide.html',exportHTML());return;
+    case 'dlBrief':save(slug()+'-brand-brief-for-claude.txt',brief());return;
+    case 'dlLogo':if(S.logoImg){save(logoFileName(),logoExt()==='svg'?decodeURIComponent(S.logoImg.src.slice(S.logoImg.src.indexOf(',')+1)):dataUrlToBlob(S.logoImg.src));}return;
+    case 'logoFinal':if(S.logoImg)S.logoImg.concept=false;renderForm();break;
+    case 'docAll':S.docs.types=S.docs.types.length===DOC_TYPES.length?[]:DOC_TYPES.slice();renderForm();break;
+    case 'docType':toggle(S.docs.types,v);renderForm();break;
+    case 'showMd':S.mdShown=true;renderForm();break;
+    case 'copyMd':var box=document.getElementById('mdBox');box.select();var ok=false;try{ok=document.execCommand('copy');}catch(x){}if(!ok&&navigator.clipboard){navigator.clipboard.writeText(box.value).then(function(){say('Copied.');}).catch(function(){say('Select the text and copy it with Ctrl+C.');});}else say(ok?'Copied.':'Select the text and copy it with Ctrl+C.');return;
+    case 'reset':if(t.dataset.confirm){S=defaults();renderForm();refresh();}else{t.dataset.confirm='1';t.textContent='Click again to clear all answers';}return;
+  }
+  refresh();
+});
+function addBan(){
+  var el=$('#banInput');if(!el)return;var w=el.value.trim().toLowerCase();if(!w)return;
+  if(S.banned.indexOf(w)<0)S.banned.push(w);var i=S.bannedOff.indexOf(w);if(i>-1)S.bannedOff.splice(i,1);
+  renderForm();refresh();var n=$('#banInput');if(n)n.focus();
+}
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='banInput'){e.preventDefault();addBan();}});
+function onInput(e){
+  var t=e.target;if(t&&t.id==='logoRefine'){lab.refine=t.value;return;}
+  var k=t.dataset&&t.dataset.k;if(!k)return;
+  var v=t.value;
+  if(t.type==='range'||t.type==='number')v=Number(v)||0;
+  if(k==='excl')v=Number(v);
+  if(k.indexOf('colors.')===0){
+    var hx=normHex(v);if(!hx){t.setAttribute('aria-invalid','true');return;}t.removeAttribute('aria-invalid');v=hx;
+    setp(S,k,v);S.mood='';
+    document.querySelectorAll('[data-k="'+k+'"]').forEach(function(o){if(o!==t)o.value=o.type==='color'?v:v.toUpperCase();});
+  }else setp(S,k,v);
+  skipLoad=(k==='font.customH'||k==='font.customB')&&e.type==='input';
+  updateLive();refresh();
+}
+document.addEventListener('input',onInput);
+document.addEventListener('change',onInput);
+
+/* ---------- start ---------- */
+ensureFonts();
+renderForm();
+$('#doc').innerHTML=docHTML();fillLogos();
+persist(false);
+connectRemote();
+window.__bgb={brief:brief,docRules:docRules,claudeNotes:claudeNotes,logoState:logoState,cleanSvg:cleanSvg,normaliseConcepts:normaliseConcepts,composeLogo:composeLogo,templateConcepts:templateConcepts,lab:lab,buildPrompt:buildPrompt,extract:extractFromData,setLogo:function(o,c){S.logoImg=o;S.logoColors=c||[];S.logo.status='have';renderForm();refresh();},S:function(){return S;},docHTML:docHTML,markdown:markdown,exportHTML:exportHTML,genPalette:genPalette,ratio:ratio,normHex:normHex,checks:checks};
+})();
+</script>
+</body>
+</html>
